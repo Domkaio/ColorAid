@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" width="192" height="192" role="img" aria-label="Ícone ColorAid">
+  <rect width="192" height="192" rx="44" fill="#121629"/>
+  <circle cx="68" cy="68" r="28" fill="#F59E0B"/>
+  <circle cx="124" cy="68" r="28" fill="#EC4899"/>
+  <circle cx="68" cy="124" r="28" fill="#8B5CF6"/>
+  <circle cx="124" cy="124" r="28" fill="#3B82F6"/>
+  <circle cx="96" cy="96" r="14" fill="#FFFFFF"/>
+</svg>

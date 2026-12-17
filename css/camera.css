@@ -1,0 +1,223 @@
+/**
+ * ColorAid — Modo Câmera ao Vivo (camera.css)
+ * Visualização de vídeo ao vivo, mira central com duplo contorno e leitura em tempo real.
+ */
+
+.camera-stage {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.camera-viewport {
+  position: relative;
+  overflow: hidden;
+  min-height: clamp(240px, 38dvh, 440px);
+  border-radius: var(--radius-md);
+  border-radius: 20px;
+  background: radial-gradient(circle at center, #222945 0%, #0C0F1C 100%);
+}
+
+.camera-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #000000;
+}
+
+.camera-overlay {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  min-height: clamp(240px, 38dvh, 440px);
+  padding: var(--space-4);
+  text-align: center;
+}
+
+/* Cantos de enquadramento */
+.camera-viewport::after {
+  content: "";
+  position: absolute;
+  inset: 64px 24px 68px;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.55;
+  --corner: #FFFFFF 0 24px, transparent 24px;
+  background:
+    linear-gradient(90deg, var(--corner)) top left / 100% 2px,
+    linear-gradient(270deg, var(--corner)) top right / 100% 2px,
+    linear-gradient(90deg, var(--corner)) bottom left / 100% 2px,
+    linear-gradient(270deg, var(--corner)) bottom right / 100% 2px,
+    linear-gradient(180deg, var(--corner)) top left / 2px 100%,
+    linear-gradient(0deg, var(--corner)) bottom left / 2px 100%,
+    linear-gradient(180deg, var(--corner)) top right / 2px 100%,
+    linear-gradient(0deg, var(--corner)) bottom right / 2px 100%;
+  background-repeat: no-repeat;
+}
+
+.camera-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 6px 12px;
+  border-radius: var(--radius-full);
+  background: rgba(15, 18, 32, 0.82);
+  color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  font-size: var(--text-xs);
+  font-weight: 700;
+}
+
+.status-indicator {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent-yellow);
+}
+
+.status-indicator--live {
+  background: #34D399;
+}
+
+.status-indicator--frozen {
+  background: #60A5FA;
+}
+
+.camera-reticle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 3px solid #FFFFFF;
+  background: transparent;
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.85), inset 0 0 0 2px rgba(0, 0, 0, 0.75);
+  transition: width var(--transition-base), height var(--transition-base);
+}
+
+.camera-reticle--small {
+  width: 40px;
+  height: 40px;
+}
+
+.camera-reticle--medium {
+  width: 64px;
+  height: 64px;
+}
+
+.camera-reticle--large {
+  width: 92px;
+  height: 92px;
+}
+
+.camera-reticle-center {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.85);
+}
+
+.camera-viewport-hint {
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  background: rgba(15, 18, 32, 0.78);
+  color: #FFFFFF;
+  font-size: var(--text-xs);
+}
+
+.camera-readout {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface-subtle);
+}
+
+.camera-readout-swatch {
+  transition: transform var(--transition-base);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 72px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  border: 2px solid var(--border-strong);
+  font-weight: 800;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.camera-readout-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.camera-readout-name {
+  font-size: var(--text-lg);
+  line-height: 1.25;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.camera-readout-codes {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.camera-readout-note {
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+}
+
+.camera-controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.camera-controls .btn {
+  padding-inline: var(--space-2);
+  font-size: var(--text-sm);
+}
+
+#btn-camera-toggle,
+#btn-camera-save {
+  grid-column: 1 / -1;
+  min-height: 56px;
+  font-size: var(--text-base);
+}
+
+#btn-camera-toggle { order: -2; }
+#btn-camera-save { order: -1; }
+
+
+/* ===== ColorAid 2.0 — Câmera imersiva ===== */
+.camera-viewport { border-radius: 32px; box-shadow: var(--shadow-lg); min-height: clamp(320px, 52dvh, 560px); background: radial-gradient(circle at 50% 40%, #2B2A5E 0%, #0A0818 100%); }
+.camera-overlay { min-height: clamp(320px, 52dvh, 560px); }
+.camera-viewport::after { border-radius: 8px; opacity: 0.8; }
+.camera-status-pill { -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); background: rgba(10, 8, 24, 0.6); border: 0; }
+.camera-reticle { border: 3px solid #fff; box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.55), 0 0 22px rgba(255, 255, 255, 0.35); }
+.camera-viewport-hint { background: rgba(10, 8, 24, 0.6); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.camera-readout { gap: var(--space-4); padding: var(--space-4); border-radius: 28px; background: var(--bg-surface); box-shadow: var(--shadow-md); margin-top: -36px; position: relative; z-index: 3; margin-inline: var(--space-3); }
+.camera-readout-swatch { width: 76px; height: 76px; border-radius: 22px; border: 3px solid var(--bg-surface); box-shadow: 0 0 0 2px var(--border-strong), 0 6px 14px rgba(0, 0, 0, 0.18); }
+.camera-readout-name { font-size: var(--text-xl); letter-spacing: -0.01em; }
+.camera-readout-codes { font-size: var(--text-sm); color: var(--text-secondary); }
+.camera-controls { gap: var(--space-3); }
+.camera-controls .btn { min-height: 52px; }
+#btn-camera-toggle { min-height: 60px; border-radius: 20px; }
+#btn-camera-save { border-radius: 20px; }

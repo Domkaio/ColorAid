@@ -1,0 +1,106 @@
+/**
+ * ColorAid — Responsividade e Adaptações (responsive.css)
+ * Mobile-first para Android, adaptações para telas maiores e movimento reduzido.
+ */
+
+@media (max-width: 380px) {
+  .sample-codes {
+    grid-template-columns: 1fr;
+  }
+
+  .nav-label {
+    font-size: 0.6875rem;
+  }
+
+  .app-main {
+    padding-left: var(--space-3);
+    padding-right: var(--space-3);
+  }
+
+  .card {
+    padding: var(--space-4);
+  }
+}
+
+@media (min-width: 520px) {
+  .hero-actions,
+  .filter-row,
+  .compare-input-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 768px) {
+  .app-main {
+    padding-left: var(--space-6);
+    padding-right: var(--space-6);
+  }
+
+  .bottom-nav {
+    left: 50%;
+    right: auto;
+    bottom: var(--space-4);
+    transform: translateX(-50%);
+    width: min(calc(100% - 2rem), var(--content-max-width));
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    padding: var(--space-1) var(--space-2);
+  }
+
+  .app-main {
+    padding-bottom: calc(var(--nav-height) + var(--space-8) + var(--space-4));
+  }
+
+  .mode-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .toast-region {
+    bottom: calc(var(--nav-height) + var(--space-8));
+  }
+}
+
+/* Respeito à preferência de movimento reduzido */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Celulares: botão de iniciar a câmera visível sem rolar */
+@media (max-width: 519px) {
+  #view-camera .page-subtitle {
+    display: none;
+  }
+
+  #view-camera.view {
+    gap: var(--space-3);
+  }
+}
+
+
+/* ===== ColorAid 2.0 — Desktop / tablet ===== */
+@media (min-width: 1024px) {
+  :root { --content-max-width: 1040px; }
+  .hero-card { padding: var(--space-8) 3rem; }
+  .hero-description { font-size: var(--text-lg); }
+  .hero-actions { max-width: 520px; }
+  .sample-preview-card { display: grid; grid-template-columns: 1fr 1.4fr; align-items: stretch; }
+  .sample-preview-card .sample-swatch { min-height: 100%; }
+  .camera-stage { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(300px, 1fr); align-items: start; gap: var(--space-6); }
+  .camera-readout { margin-top: 0; margin-inline: 0; }
+  .settings-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); align-items: start; }
+  .compare-swatch-card { min-height: 220px; }
+}
+@media (max-width: 360px) {
+  .sample-list { gap: var(--space-2); }
+  .detail-swatch-name { font-size: var(--text-xl); }
+  .camera-readout { margin-inline: 0; }
+}

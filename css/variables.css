@@ -1,0 +1,163 @@
+/**
+ * ColorAid — Variáveis e Tokens de Design (variables.css)
+ * Paleta inspirada no Documento Mestre (amarelo, rosa, lilás, verde, azul, branco, cinza neutro)
+ * com alto contraste nos modos claro e escuro.
+ */
+
+:root {
+  color-scheme: light;
+
+  /* Superfícies e fundo (Modo Claro) */
+  --bg-app: #F6F5FF;
+  --bg-surface: #FFFFFF;
+  --bg-surface-subtle: #EFEDFB;
+  --bg-surface-hover: #E6E2F8;
+  --bg-nav: #FFFFFF;
+
+  /* Textos */
+  --text-primary: #17142E;
+  --text-secondary: #4A4668;
+  --text-muted: #625E82;
+  --text-on-accent: #FFFFFF;
+
+  /* Bordas e foco */
+  --border-subtle: #E7E4F6;
+  --border-strong: #BDB6DD;
+  --focus-ring: #1D4ED8;
+
+  /* Paleta da marca ColorAid */
+  --accent-blue: #2563EB;
+  --accent-blue-hover: #1D4ED8;
+  --accent-blue-soft: #E8F0FE;
+
+  --accent-lilac: #7C3AED;
+  --accent-lilac-soft: #F1EBFE;
+
+  --accent-pink: #DB2777;
+  --accent-pink-soft: #FCE7F3;
+
+  --accent-green: #047857;
+  --accent-green-soft: #E6F7F1;
+
+  --accent-yellow: #D97706;
+  --accent-yellow-soft: #FEF3C7;
+
+  --accent-danger: #B91C1C;
+  --accent-danger-soft: #FEE2E2;
+
+  /* Gradiente suave de identidade */
+  --gradient-hero: linear-gradient(135deg, #3B3FD8 0%, #7C3AED 52%, #C026D3 100%);
+  --gradient-brand: linear-gradient(135deg, #2563EB 0%, #7C3AED 55%, #DB2777 100%);
+  --on-hero: #FFFFFF;
+
+  /* Blocos de ícones coloridos (v2) */
+  --tile-blue: #2563EB;
+  --tile-lilac: #7C3AED;
+  --tile-pink: #DB2777;
+  --tile-green: #059669;
+  --glass: rgba(255, 255, 255, 0.82);
+  --nav-active-bg: #E9E1FE;
+  --nav-active-fg: #4C1D95;
+  --shadow-lg: 0 18px 40px rgba(76, 29, 149, 0.16);
+  --ring: 0 0 0 3px rgba(124, 58, 237, 0.28);
+
+  /* Tipografia nativa (zero fontes externas) */
+  --font-sans: system-ui, -apple-system, 'Roboto', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Escala tipográfica */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.625rem;
+  --text-3xl: 2rem;
+
+  /* Espaçamentos */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+
+  /* Raios */
+  --radius-sm: 14px;
+  --radius-md: 16px;
+  --radius-lg: 28px;
+  --radius-full: 9999px;
+
+  /* Sombras suaves */
+  --shadow-sm: 0 1px 2px rgba(60, 30, 140, 0.05), 0 6px 18px rgba(60, 30, 140, 0.07);
+  --shadow-md: 0 10px 28px rgba(60, 30, 140, 0.13);
+
+  /* Layout Android / Capacitor safe-areas */
+  --header-height: 60px;
+  --nav-height: 76px;
+  --content-max-width: 720px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+
+  /* Transições */
+  --transition-fast: 140ms ease;
+  --transition-base: 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Superfícies e fundo (Modo Escuro) */
+  --bg-app: #0B0A1A;
+  --bg-surface: #16142B;
+  --bg-surface-subtle: #211E3F;
+  --bg-surface-hover: #2B2751;
+  --bg-nav: #14122A;
+
+  /* Textos */
+  --text-primary: #F5F3FF;
+  --text-secondary: #CBC6E8;
+  --text-muted: #A59FCB;
+  --text-on-accent: #0B1020;
+
+  /* Bordas e foco */
+  --border-subtle: #2A2650;
+  --border-strong: #4B4580;
+  --focus-ring: #93C5FD;
+
+  /* Acentos calibrados para fundo escuro */
+  --accent-blue: #60A5FA;
+  --accent-blue-hover: #93C5FD;
+  --accent-blue-soft: rgba(96, 165, 250, 0.16);
+
+  --accent-lilac: #C4B5FD;
+  --accent-lilac-soft: rgba(167, 139, 250, 0.18);
+
+  --accent-pink: #F472B6;
+  --accent-pink-soft: rgba(244, 114, 182, 0.18);
+
+  --accent-green: #34D399;
+  --accent-green-soft: rgba(52, 211, 153, 0.16);
+
+  --accent-yellow: #FBBF24;
+  --accent-yellow-soft: rgba(251, 191, 36, 0.16);
+
+  --accent-danger: #F87171;
+  --accent-danger-soft: rgba(248, 113, 113, 0.16);
+
+  --gradient-hero: linear-gradient(135deg, #2B2A9E 0%, #5B21B6 52%, #9D174D 100%);
+  --gradient-brand: linear-gradient(135deg, #60A5FA 0%, #A78BFA 55%, #F472B6 100%);
+  --tile-blue: #3B82F6;
+  --tile-lilac: #8B5CF6;
+  --tile-pink: #EC4899;
+  --tile-green: #10B981;
+  --glass: rgba(22, 20, 43, 0.84);
+  --nav-active-bg: rgba(167, 139, 250, 0.24);
+  --nav-active-fg: #E9E1FE;
+  --shadow-lg: 0 18px 44px rgba(0, 0, 0, 0.55);
+  --ring: 0 0 0 3px rgba(196, 181, 253, 0.4);
+
+  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.28);
+  --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.4);
+}

@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="ColorAid — Aplicativo de acessibilidade para identificar, compreender e organizar cores.">
+  <meta name="theme-color" content="#F6F5FF">
+  <title>ColorAid — Acessibilidade em Cores</title>
+
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./assets/icons/icon-192.svg">
+  <link rel="apple-touch-icon" href="./assets/icons/icon-192.png">
+
+  <link rel="stylesheet" href="./css/variables.css">
+  <link rel="stylesheet" href="./css/style.css">
+  <link rel="stylesheet" href="./css/components.css">
+  <link rel="stylesheet" href="./css/home.css">
+  <link rel="stylesheet" href="./css/camera.css">
+  <link rel="stylesheet" href="./css/picker.css">
+  <link rel="stylesheet" href="./css/colors.css">
+  <link rel="stylesheet" href="./css/responsive.css">
+</head>
+<body>
+  <a class="skip-link" href="#app-main">Pular para o conteúdo principal</a>
+
+  <div id="app" class="app-shell">
+    <!-- Cabeçalho fixo -->
+    <header id="app-header" class="app-header" aria-label="Cabeçalho principal">
+      <div class="header-inner">
+        <button
+          type="button"
+          class="brand-button"
+          data-nav-target="home"
+          aria-label="ColorAid — Voltar para a tela inicial"
+        >
+          <span class="brand-mark" aria-hidden="true">
+            <span class="brand-dot brand-dot--yellow"></span>
+            <span class="brand-dot brand-dot--pink"></span>
+            <span class="brand-dot brand-dot--lilac"></span>
+            <span class="brand-dot brand-dot--blue"></span>
+          </span>
+          <span class="brand-text">
+            <span class="brand-name">ColorAid</span>
+            <span class="brand-subtitle" id="header-section-title">Início</span>
+          </span>
+        </button>
+
+        <div class="header-actions">
+          <button
+            type="button"
+            id="btn-quick-theme"
+            class="btn btn--ghost btn--compact"
+            aria-pressed="false"
+            aria-label="Alternar entre modo claro e modo escuro"
+          >
+            <svg class="icon icon--theme-light" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
+            </svg>
+            <svg class="icon icon--theme-dark" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"></path>
+            </svg>
+            <span id="quick-theme-label">Escuro</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Conteúdo principal -->
+    <main id="app-main" class="app-main" tabindex="-1">
+      <!-- ==================== TELA: INÍCIO ==================== -->
+      <section
+        id="view-home"
+        class="view view--active"
+        data-view="home"
+        aria-labelledby="home-title"
+      >
+        <div class="hero-card">
+          <div class="hero-badges">
+            <span class="badge badge--available">
+              <span class="badge-dot" aria-hidden="true"></span>
+              100% local e privado
+            </span>
+            <span class="badge badge--info" id="home-saved-count-badge">0 cores salvas</span>
+          </div>
+
+          <h1 id="home-title" class="hero-title">
+            Que cor é essa?
+          </h1>
+          <p class="hero-description">
+            Aponte a câmera ou escolha uma foto. Você recebe o nome da cor em português, os códigos e a leitura por voz.
+          </p>
+
+          <div class="hero-actions">
+            <button type="button" class="btn btn--primary btn--lg" data-nav-target="camera">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                <circle cx="12" cy="13" r="4"></circle>
+              </svg>
+              <span>Abrir câmera</span>
+            </button>
+
+            <button type="button" class="btn btn--secondary btn--lg" data-nav-target="picker">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+                <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                <path d="M21 15l-5-5L5 21"></path>
+              </svg>
+              <span>Usar uma foto</span>
+            </button>
+          </div>
+        </div>
+
+        <section class="section-block" aria-labelledby="home-modes-heading">
+          <div class="section-header">
+            <h2 id="home-modes-heading" class="section-title">Ferramentas</h2>
+            <p class="section-subtitle">Toque para começar.</p>
+          </div>
+
+          <div class="mode-grid">
+            <button type="button" class="mode-card mode-card--blue" data-nav-target="camera">
+              <span class="mode-card-top">
+                <span class="mode-icon" aria-hidden="true">
+                  <svg class="icon" viewBox="0 0 24 24">
+                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                    <circle cx="12" cy="13" r="4"></circle>
+                  </svg>
+                </span>
+              </span>
+              <span class="mode-card-title">Câmera ao Vivo</span>
+              <span class="mode-card-desc">Identifique cores em tempo real.</span>
+            </button>
+
+            <button type="button" class="mode-card mode-card--lilac" data-nav-target="picker">
+              <span class="mode-card-top">
+                <span class="mode-icon" aria-hidden="true">
+                  <svg class="icon" viewBox="0 0 24 24">
+                    <path d="M2 22l5-1 12-12a2.83 2.83 0 0 0-4-4L3 17l-1 5z"></path>
+                    <path d="M14 6l4 4"></path>
+                  </svg>
+                </span>
+              </span>
+              <span class="mode-card-title">Color Picker</span>
+              <span class="mode-card-desc">Toque em um ponto da sua foto.</span>
+            </button>
+
+            <button type="button" class="mode-card mode-card--pink" data-nav-target="history">
+              <span class="mode-card-top">
+                <span class="mode-icon" aria-hidden="true">
+                  <svg class="icon" viewBox="0 0 24 24">
+                    <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+                  </svg>
+                </span>
+              </span>
+              <span class="mode-card-title">Histórico</span>
+              <span class="mode-card-desc">Cores salvas e favoritas.</span>
+            </button>
+
+            <button type="button" class="mode-card mode-card--green" data-nav-target="compare">
+              <span class="mode-card-top">
+                <span class="mode-icon" aria-hidden="true">
+                  <svg class="icon" viewBox="0 0 24 24">
+                    <circle cx="9" cy="12" r="5"></circle>
+                    <circle cx="15" cy="12" r="5"></circle>
+                  </svg>
+                </span>
+              </span>
+              <span class="mode-card-title">Comparar Cores</span>
+              <span class="mode-card-desc">Diferença e contraste.</span>
+            </button>
+          </div>
+        </section>
+
+        <section class="section-block" aria-labelledby="home-a11y-heading">
+          <div class="section-header">
+            <h2 id="home-a11y-heading" class="section-title">Veja um exemplo</h2>
+            <p class="section-subtitle">Nome, descrição, códigos e voz para cada cor.</p>
+          </div>
+
+          <article class="card sample-preview-card" aria-label="Exemplo visual e textual de leitura de cor">
+            <div class="sample-swatch" style="--swatch-color: #8A7BC8;" aria-hidden="true">
+              <span class="sample-swatch-tag">Referência</span>
+            </div>
+            <div class="sample-info">
+              <div class="sample-header">
+                <h3 class="sample-name">Violeta acinzentado</h3>
+                <span class="badge badge--info">Motor CIELAB</span>
+              </div>
+              <p class="sample-desc">Violeta de luminosidade média e saturação moderada.</p>
+              <dl class="sample-codes">
+                <div class="code-chip">
+                  <dt>HEX</dt>
+                  <dd><code>#8A7BC8</code></dd>
+                </div>
+                <div class="code-chip">
+                  <dt>RGB</dt>
+                  <dd><code>138, 123, 200</code></dd>
+                </div>
+                <div class="code-chip">
+                  <dt>HSL</dt>
+                  <dd><code>252°, 41%, 63%</code></dd>
+                </div>
+              </dl>
+              <div class="sample-actions">
+                <button type="button" id="btn-demo-voice" class="btn btn--secondary btn--sm">
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                    <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                  </svg>
+                  <span>Ouvir exemplo</span>
+                </button>
+                <button type="button" id="btn-demo-details" class="btn btn--ghost btn--sm">
+                  <span>Ver detalhes completos</span>
+                </button>
+              </div>
+            </div>
+          </article>
+        </section>
+      </section>
+
+      <!-- ==================== TELA: CÂMERA AO VIVO ==================== -->
+      <section
+        id="view-camera"
+        class="view"
+        data-view="camera"
+        aria-labelledby="camera-title"
+        hidden
+      >
+        <div class="page-intro">
+          <div class="page-intro-row">
+            <h1 id="camera-title" class="page-title">Câmera ao Vivo</h1>
+            <span class="badge badge--info" id="camera-state-badge">Pronta para iniciar</span>
+          </div>
+          <p class="page-subtitle">
+            Aponte para um objeto para analisar a região da mira central em tempo real.
+          </p>
+        </div>
+
+        <div id="camera-error-box" class="alert-box alert-box--error" role="alert" hidden>
+          <p id="camera-error-text"></p>
+        </div>
+
+        <div class="card camera-stage" aria-label="Área da câmera ao vivo">
+          <div class="camera-viewport" id="camera-viewport">
+            <video
+              id="camera-video"
+              class="camera-video"
+              playsinline
+              muted
+              aria-label="Visualização da câmera ao vivo"
+              hidden
+            ></video>
+
+            <div class="camera-overlay">
+              <div class="camera-status-pill" id="camera-status-pill">
+                <span class="status-indicator" id="camera-status-dot" aria-hidden="true"></span>
+                <span id="camera-status-text">Câmera desligada — toque em Iniciar câmera</span>
+              </div>
+
+              <div
+                id="camera-reticle-preview"
+                class="camera-reticle camera-reticle--medium"
+                aria-hidden="true"
+              >
+                <span class="camera-reticle-center"></span>
+              </div>
+
+              <p class="camera-viewport-hint" id="camera-viewport-hint">
+                Mira central (<strong id="camera-reticle-size-label">Média</strong>). Nenhum vídeo sai do dispositivo.
+              </p>
+            </div>
+          </div>
+
+          <div class="camera-readout" id="camera-readout" aria-live="polite">
+            <div class="camera-readout-swatch" id="camera-readout-swatch" aria-hidden="true">—</div>
+            <div class="camera-readout-text">
+              <p class="camera-readout-name" id="camera-readout-name">Nenhuma cor capturada</p>
+              <p class="camera-readout-codes" id="camera-readout-codes">HEX: — · RGB: —</p>
+              <p class="camera-readout-note" id="camera-readout-note">Inicie a câmera para começar a leitura.</p>
+            </div>
+          </div>
+
+          <div class="camera-controls" role="group" aria-label="Controles da câmera ao vivo">
+            <button type="button" id="btn-camera-toggle" class="btn btn--primary">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                <circle cx="12" cy="13" r="4"></circle>
+              </svg>
+              <span id="btn-camera-toggle-label">Iniciar câmera</span>
+            </button>
+
+            <button type="button" id="btn-camera-freeze" class="btn btn--secondary" disabled>
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14M15 5v14"></path></svg>
+              <span id="btn-camera-freeze-label">Congelar imagem</span>
+            </button>
+
+            <button type="button" id="btn-camera-capture" class="btn btn--secondary" disabled>
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><path d="M12 2v5M12 17v5M2 12h5M17 12h5"></path></svg>
+              <span>Ler agora</span>
+            </button>
+
+            <button type="button" id="btn-camera-switch" class="btn btn--secondary" disabled>
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14-4L4 9M4 4v5h5M4 13a8 8 0 0 0 14 4l2-2M20 20v-5h-5"></path></svg>
+              <span>Alternar câmera</span>
+            </button>
+
+            <button type="button" id="btn-camera-save" class="btn btn--primary" disabled>
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>
+              <span>Salvar cor</span>
+            </button>
+
+            <button type="button" id="btn-camera-details" class="btn btn--ghost" disabled>
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 8h.01"></path></svg>
+              <span>Ver detalhes</span>
+            </button>
+
+            <button type="button" id="btn-camera-speak" class="btn btn--ghost" disabled>
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"></path></svg>
+              <span>Ouvir cor</span>
+            </button>
+
+            <button type="button" id="btn-camera-stop-voice" class="btn btn--ghost">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"></rect></svg>
+              <span>Parar voz</span>
+            </button>
+          </div>
+
+          <div class="setting-block">
+            <span class="setting-label" id="camera-reticle-control-label">Tamanho da mira de amostragem</span>
+            <div class="segmented-control" role="group" aria-labelledby="camera-reticle-control-label">
+              <button type="button" class="segmented-btn" data-setting-reticle="small" aria-pressed="false">
+                <span>Pequena</span>
+              </button>
+              <button type="button" class="segmented-btn" data-setting-reticle="medium" aria-pressed="true">
+                <span>Média</span>
+              </button>
+              <button type="button" class="segmented-btn" data-setting-reticle="large" aria-pressed="false">
+                <span>Grande</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card info-banner">
+          <p class="info-banner-text">
+            <strong>Transparência técnica:</strong> câmeras de celular sofrem influência de iluminação, exposição automática e balanço de branco. Os valores HEX/RGB refletem os pixels capturados pela mediana da mira; o nome é uma estimativa perceptual (CIELAB / ΔE 2000).
+          </p>
+        </div>
+      </section>
+
+      <!-- ==================== TELA: FOTOGRAFIA / COLOR PICKER ==================== -->
+      <section
+        id="view-picker"
+        class="view"
+        data-view="picker"
+        aria-labelledby="picker-title"
+        hidden
+      >
+        <div class="page-intro">
+          <div class="page-intro-row">
+            <h1 id="picker-title" class="page-title">Fotografia / Color Picker</h1>
+            <span class="badge badge--available">Processamento local</span>
+          </div>
+          <p class="page-subtitle">
+            Tire uma foto ou importe da galeria. Toque em qualquer ponto ou ajuste a mira com zoom.
+          </p>
+        </div>
+
+        <!-- Inputs de arquivo locais (nunca enviados a servidor) -->
+        <input type="file" id="input-picker-camera" accept="image/*" capture="environment" hidden>
+        <input type="file" id="input-picker-gallery" accept="image/*" hidden>
+
+        <div id="picker-error-box" class="alert-box alert-box--error" role="alert" hidden>
+          <p id="picker-error-text"></p>
+        </div>
+
+        <div class="card picker-stage">
+          <div id="picker-empty-state" class="picker-dropzone">
+            <div class="picker-illustration" aria-hidden="true">
+              <svg class="icon icon--xl" viewBox="0 0 24 24">
+                <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+                <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                <path d="M21 15l-5-5L5 21"></path>
+              </svg>
+            </div>
+            <h2 class="picker-empty-title">Nenhuma fotografia carregada</h2>
+            <p class="picker-empty-desc">
+              Selecione uma imagem do dispositivo ou tire uma foto agora. A imagem original é preservada localmente na memória.
+            </p>
+          </div>
+
+          <div id="picker-workspace" class="picker-workspace" hidden>
+            <div class="picker-canvas-wrap">
+              <canvas
+                id="picker-canvas"
+                class="picker-canvas"
+                aria-label="Área da fotografia. Toque ou clique em qualquer ponto para identificar a cor."
+              ></canvas>
+            </div>
+
+            <div class="picker-zoom-bar" role="group" aria-label="Controle de zoom da fotografia">
+              <button type="button" id="btn-picker-zoom-out" class="btn btn--ghost btn--compact" aria-label="Diminuir zoom">
+                <span>−</span>
+              </button>
+              <label for="picker-zoom-range" class="sr-only">Nível de zoom</label>
+              <input
+                type="range"
+                id="picker-zoom-range"
+                class="picker-zoom-range"
+                min="1"
+                max="5"
+                step="0.25"
+                value="1"
+              >
+              <button type="button" id="btn-picker-zoom-in" class="btn btn--ghost btn--compact" aria-label="Aumentar zoom">
+                <span>+</span>
+              </button>
+              <button type="button" id="btn-picker-zoom-reset" class="btn btn--ghost btn--compact">
+                <span id="picker-zoom-label">1.0x</span>
+              </button>
+              <button type="button" id="btn-picker-pan-mode" class="btn btn--ghost btn--compact" aria-pressed="false" hidden>
+                <span>Mover foto</span>
+              </button>
+            </div>
+
+            <div class="picker-nudge-bar" role="group" aria-label="Ajuste fino da posição da mira">
+              <span class="setting-help">Ajuste fino da mira:</span>
+              <div class="picker-nudge-buttons">
+                <button type="button" class="btn btn--ghost btn--compact" data-picker-nudge="0,-1" aria-label="Mover mira para cima">↑</button>
+                <button type="button" class="btn btn--ghost btn--compact" data-picker-nudge="-1,0" aria-label="Mover mira para esquerda">←</button>
+                <button type="button" class="btn btn--ghost btn--compact" data-picker-nudge="1,0" aria-label="Mover mira para direita">→</button>
+                <button type="button" class="btn btn--ghost btn--compact" data-picker-nudge="0,1" aria-label="Mover mira para baixo">↓</button>
+              </div>
+            </div>
+
+            <div class="camera-readout" aria-live="polite">
+              <div class="camera-readout-swatch" id="picker-readout-swatch" aria-hidden="true">—</div>
+              <div class="camera-readout-text">
+                <p class="camera-readout-name" id="picker-readout-name">Toque na imagem</p>
+                <p class="camera-readout-codes" id="picker-readout-codes">HEX: — · RGB: —</p>
+                <p class="camera-readout-note" id="picker-readout-note">Aguardando seleção de ponto.</p>
+              </div>
+            </div>
+
+            <div class="picker-actions" role="group" aria-label="Ações sobre a cor selecionada">
+              <button type="button" id="btn-picker-save" class="btn btn--primary" disabled>
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>
+                <span>Salvar no histórico</span>
+              </button>
+              <button type="button" id="btn-picker-pin" class="btn btn--secondary" disabled>
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"></path><circle cx="12" cy="10" r="2.5"></circle></svg>
+                <span>Fixar ponto na foto</span>
+              </button>
+              <button type="button" id="btn-picker-details" class="btn btn--ghost" disabled>
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 8h.01"></path></svg>
+                <span>Ver detalhes</span>
+              </button>
+              <button type="button" id="btn-picker-speak" class="btn btn--ghost" disabled>
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"></path></svg>
+                <span>Ouvir cor</span>
+              </button>
+            </div>
+
+            <div id="picker-session-section" class="picker-session" hidden>
+              <div class="section-header">
+                <h2 class="settings-group-title">Pontos fixados nesta foto</h2>
+                <p class="setting-help">Toque em qualquer ponto para abrir detalhes ou comparar os dois mais recentes.</p>
+              </div>
+              <div id="picker-session-list" class="picker-session-list"></div>
+              <button type="button" id="btn-picker-compare-session" class="btn btn--secondary btn--sm" hidden>
+                <span>Comparar os 2 últimos pontos</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="picker-actions" role="group" aria-label="Carregar fotografia">
+            <button type="button" id="btn-picker-take-photo" class="btn btn--primary">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+              <span>Tirar fotografia</span>
+            </button>
+
+            <button type="button" id="btn-picker-choose-gallery" class="btn btn--secondary">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><path d="M21 15l-5-5L5 21"></path></svg>
+              <span>Escolher da galeria</span>
+            </button>
+
+            <button type="button" id="btn-picker-clear" class="btn btn--ghost" hidden>
+              <span>Remover fotografia</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TELA: HISTÓRICO E FAVORITOS ==================== -->
+      <section
+        id="view-history"
+        class="view"
+        data-view="history"
+        aria-labelledby="history-title"
+        hidden
+      >
+        <div class="page-intro">
+          <div class="page-intro-row">
+            <h1 id="history-title" class="page-title">Histórico e Favoritos</h1>
+            <button type="button" class="btn btn--secondary btn--sm" data-nav-target="compare">
+              <span>Comparar cores</span>
+            </button>
+          </div>
+          <p class="page-subtitle">
+            Todas as amostras são armazenadas localmente em IndexedDB no seu dispositivo.
+          </p>
+        </div>
+
+        <div class="tabs" role="tablist" aria-label="Seções do histórico">
+          <button
+            type="button"
+            id="tab-history-all"
+            class="tab-button tab-button--active"
+            role="tab"
+            aria-selected="true"
+            aria-controls="panel-history-all"
+            data-history-tab="all"
+          >
+            Todas as cores
+          </button>
+          <button
+            type="button"
+            id="tab-history-favorites"
+            class="tab-button"
+            role="tab"
+            aria-selected="false"
+            aria-controls="panel-history-favorites"
+            data-history-tab="favorites"
+          >
+            Favoritas
+          </button>
+        </div>
+
+        <div class="card filter-bar">
+          <div class="filter-field">
+            <label for="history-search-input" class="setting-label">Pesquisar</label>
+            <input
+              type="search"
+              id="history-search-input"
+              class="text-input"
+              placeholder="Nome da cor ou #HEX (ex.: Violeta, #2563EB)"
+              autocomplete="off"
+            >
+          </div>
+
+          <div class="filter-row">
+            <div class="filter-field">
+              <label for="history-category-select" class="setting-label">Tonalidade</label>
+              <select id="history-category-select" class="select-input">
+                <option value="all">Todas as famílias</option>
+                <option value="Vermelho">Vermelho</option>
+                <option value="Laranja">Laranja</option>
+                <option value="Amarelo">Amarelo</option>
+                <option value="Verde">Verde</option>
+                <option value="Ciano">Ciano</option>
+                <option value="Azul">Azul</option>
+                <option value="Violeta">Violeta</option>
+                <option value="Roxo">Roxo</option>
+                <option value="Rosa">Rosa</option>
+                <option value="Marrom">Marrom</option>
+                <option value="Branco">Branco</option>
+                <option value="Cinza">Cinza</option>
+                <option value="Preto">Preto</option>
+              </select>
+            </div>
+
+            <div class="filter-field" id="favorites-sort-wrap" hidden>
+              <label for="favorites-sort-select" class="setting-label">Ordenar</label>
+              <select id="favorites-sort-select" class="select-input">
+                <option value="recent">Mais recentes</option>
+                <option value="name">Nome (A–Z)</option>
+                <option value="category">Família</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div
+          id="panel-history-all"
+          role="tabpanel"
+          aria-labelledby="tab-history-all"
+        >
+          <div id="history-list" class="sample-list"></div>
+          <div id="history-empty-state" class="card empty-state">
+            <p class="empty-state-title">Nenhuma cor encontrada</p>
+            <p class="empty-state-desc">
+              Capture cores pela Câmera ao Vivo ou pelo modo Fotografia para vê-las organizadas aqui.
+            </p>
+            <button type="button" class="btn btn--primary btn--sm" data-nav-target="camera">
+              <span>Abrir Câmera ao Vivo</span>
+            </button>
+          </div>
+        </div>
+
+        <div
+          id="panel-history-favorites"
+          role="tabpanel"
+          aria-labelledby="tab-history-favorites"
+          hidden
+        >
+          <div id="favorites-list" class="sample-list"></div>
+          <div id="favorites-empty-state" class="card empty-state">
+            <p class="empty-state-title">Nenhuma cor favorita ainda</p>
+            <p class="empty-state-desc">
+              Toque em "Favoritar" em qualquer amostra salva ou na tela de Detalhes da Cor para acesso rápido.
+            </p>
+          </div>
+        </div>
+
+        <div class="card history-backup-bar">
+          <h2 class="settings-group-title">Backup e gerenciamento</h2>
+          <p class="setting-help">Exporte suas cores em JSON, importe um backup salvo ou limpe o histórico local.</p>
+          <div class="settings-inline-actions">
+            <button type="button" id="btn-export-backup" class="btn btn--secondary btn--sm">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M5 21h14"></path></svg>
+              <span>Exportar JSON</span>
+            </button>
+            <button type="button" id="btn-import-backup" class="btn btn--secondary btn--sm">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M8 11l4 4 4-4M5 21h14"></path></svg>
+              <span>Importar JSON</span>
+            </button>
+            <button type="button" id="btn-clear-history" class="btn btn--danger-outline btn--sm">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 14h10l1-14M9 7V4h6v3"></path></svg>
+              <span>Limpar histórico</span>
+            </button>
+          </div>
+          <input type="file" id="input-import-backup" accept="application/json,.json" hidden>
+        </div>
+      </section>
+
+      <!-- ==================== TELA: DETALHES DA COR ==================== -->
+      <section
+        id="view-details"
+        class="view"
+        data-view="details"
+        aria-labelledby="details-title"
+        hidden
+      >
+        <div class="page-intro">
+          <div class="page-intro-row">
+            <button type="button" id="btn-details-back" class="btn btn--ghost btn--sm">
+              <span>← Voltar</span>
+            </button>
+            <h1 id="details-title" class="page-title">Detalhes da Cor</h1>
+          </div>
+        </div>
+
+        <div id="details-content" class="details-content"></div>
+      </section>
+
+      <!-- ==================== TELA: COMPARAR CORES ==================== -->
+      <section
+        id="view-compare"
+        class="view"
+        data-view="compare"
+        aria-labelledby="compare-title"
+        hidden
+      >
+        <div class="page-intro">
+          <div class="page-intro-row">
+            <button type="button" id="btn-compare-back" class="btn btn--ghost btn--sm">
+              <span>← Voltar</span>
+            </button>
+            <h1 id="compare-title" class="page-title">Comparar Cores</h1>
+          </div>
+          <p class="page-subtitle">
+            Compare duas cores para avaliar distância perceptual (ΔE 2000), contraste WCAG e diferença de tonalidade.
+          </p>
+        </div>
+
+        <div class="card compare-controls">
+          <div class="compare-input-grid">
+            <div class="compare-picker-col">
+              <label for="compare-hex-a" class="setting-label">Cor A (HEX)</label>
+              <div class="hex-input-group">
+                <input type="color" id="compare-color-a" class="color-swatch-input" value="#2563EB" aria-label="Selecionar Cor A visualmente">
+                <input type="text" id="compare-hex-a" class="text-input" value="#2563EB" maxlength="7" autocomplete="off">
+              </div>
+              <label for="compare-select-a" class="setting-help">Ou escolher do histórico:</label>
+              <select id="compare-select-a" class="select-input">
+                <option value="">Selecionar amostra salva...</option>
+              </select>
+            </div>
+
+            <div class="compare-picker-col">
+              <label for="compare-hex-b" class="setting-label">Cor B (HEX)</label>
+              <div class="hex-input-group">
+                <input type="color" id="compare-color-b" class="color-swatch-input" value="#7C3AED" aria-label="Selecionar Cor B visualmente">
+                <input type="text" id="compare-hex-b" class="text-input" value="#7C3AED" maxlength="7" autocomplete="off">
+              </div>
+              <label for="compare-select-b" class="setting-help">Ou escolher do histórico:</label>
+              <select id="compare-select-b" class="select-input">
+                <option value="">Selecionar amostra salva...</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="settings-inline-actions">
+            <button type="button" id="btn-compare-swap" class="btn btn--ghost btn--sm">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h13l-4-4M17 17H4l4 4"></path></svg>
+              <span>Inverter A e B</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="compare-result" class="card compare-result" aria-live="polite"></div>
+      </section>
+
+      <!-- ==================== TELA: CONFIGURAÇÕES ==================== -->
+      <section
+        id="view-settings"
+        class="view"
+        data-view="settings"
+        aria-labelledby="settings-title"
+        hidden
+      >
+        <div class="page-intro">
+          <div class="page-intro-row">
+            <h1 id="settings-title" class="page-title">Configurações</h1>
+            <span class="badge badge--available">Salvo localmente</span>
+          </div>
+          <p class="page-subtitle">
+            Personalize a aparência e as preferências de acessibilidade. Tudo é salvo apenas neste dispositivo.
+          </p>
+        </div>
+
+        <div class="settings-list">
+          <!-- Aparência -->
+          <section class="card settings-group" aria-labelledby="settings-theme-heading">
+            <h2 id="settings-theme-heading" class="settings-group-title">Aparência</h2>
+            <p class="settings-group-desc">
+              Escolha o tema mais confortável para seus olhos. Ambos mantêm alto contraste.
+            </p>
+            <div class="segmented-control" role="group" aria-label="Modo de aparência">
+              <button
+                type="button"
+                class="segmented-btn"
+                data-setting-theme="light"
+                aria-pressed="true"
+              >
+                <span>Modo claro</span>
+              </button>
+              <button
+                type="button"
+                class="segmented-btn"
+                data-setting-theme="dark"
+                aria-pressed="false"
+              >
+                <span>Modo escuro</span>
+              </button>
+            </div>
+          </section>
+
+          <!-- Acessibilidade e Voz -->
+          <section class="card settings-group" aria-labelledby="settings-voice-heading">
+            <h2 id="settings-voice-heading" class="settings-group-title">Acessibilidade e voz</h2>
+
+            <div class="setting-row">
+              <div class="setting-row-text">
+                <label for="toggle-voice" class="setting-label">Leitura de cores por voz</label>
+                <p class="setting-help">Permite ouvir o nome e códigos das cores em português via síntese de voz do aparelho.</p>
+              </div>
+              <button
+                type="button"
+                id="toggle-voice"
+                class="switch"
+                role="switch"
+                aria-checked="true"
+                aria-label="Ativar ou desativar leitura de cores por voz"
+              >
+                <span class="switch-track" aria-hidden="true">
+                  <span class="switch-thumb"></span>
+                </span>
+                <span class="switch-state" id="toggle-voice-state">Ativado</span>
+              </button>
+            </div>
+
+            <div class="settings-inline-actions">
+              <button type="button" id="btn-test-voice" class="btn btn--secondary btn--sm">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                </svg>
+                <span>Testar leitura por voz</span>
+              </button>
+              <button type="button" id="btn-stop-voice-settings" class="btn btn--ghost btn--sm">
+                <span>Interromper leitura</span>
+              </button>
+            </div>
+          </section>
+
+          <!-- Preferências da Câmera -->
+          <section class="card settings-group" aria-labelledby="settings-camera-heading">
+            <h2 id="settings-camera-heading" class="settings-group-title">Preferências da mira e captura</h2>
+            <p class="settings-group-desc">
+              Aplicadas imediatamente à Câmera ao Vivo e ao modo Fotografia.
+            </p>
+
+            <div class="setting-block">
+              <span class="setting-label" id="reticle-size-label">Tamanho da área de amostragem</span>
+              <div class="segmented-control" role="group" aria-labelledby="reticle-size-label">
+                <button type="button" class="segmented-btn" data-setting-reticle="small" aria-pressed="false">
+                  <span>Pequena</span>
+                </button>
+                <button type="button" class="segmented-btn" data-setting-reticle="medium" aria-pressed="true">
+                  <span>Média</span>
+                </button>
+                <button type="button" class="segmented-btn" data-setting-reticle="large" aria-pressed="false">
+                  <span>Grande</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-row-text">
+                <label for="toggle-continuous" class="setting-label">Identificação contínua</label>
+                <p class="setting-help">Atualiza a cor automaticamente enquanto a câmera estiver aberta.</p>
+              </div>
+              <button
+                type="button"
+                id="toggle-continuous"
+                class="switch"
+                role="switch"
+                aria-checked="true"
+                aria-label="Ativar ou desativar identificação contínua"
+              >
+                <span class="switch-track" aria-hidden="true">
+                  <span class="switch-thumb"></span>
+                </span>
+                <span class="switch-state" id="toggle-continuous-state">Ativado</span>
+              </button>
+            </div>
+          </section>
+
+          <!-- Privacidade e Dados -->
+          <section class="card settings-group" aria-labelledby="settings-privacy-heading">
+            <h2 id="settings-privacy-heading" class="settings-group-title">Privacidade e dados locais</h2>
+            <p class="settings-group-desc">
+              O ColorAid não exige cadastro, não envia imagens para servidores e mantém todas as preferências e amostras apenas no seu dispositivo.
+            </p>
+            <div class="settings-inline-actions">
+              <button type="button" id="btn-reset-settings" class="btn btn--danger-outline btn--sm">
+                <span>Restaurar configurações padrão</span>
+              </button>
+            </div>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <!-- Barra de navegação inferior (estilo Android) -->
+    <nav id="app-nav" class="bottom-nav" aria-label="Navegação principal">
+      <button type="button" class="nav-item nav-item--active" data-nav-target="home" aria-current="page">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 10.5L12 3l9 7.5"></path>
+          <path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"></path>
+        </svg>
+        <span class="nav-label">Início</span>
+      </button>
+
+      <button type="button" class="nav-item" data-nav-target="camera">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+          <circle cx="12" cy="13" r="4"></circle>
+        </svg>
+        <span class="nav-label">Câmera</span>
+      </button>
+
+      <button type="button" class="nav-item" data-nav-target="picker">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+          <circle cx="8.5" cy="8.5" r="1.5"></circle>
+          <path d="M21 15l-5-5L5 21"></path>
+        </svg>
+        <span class="nav-label">Foto</span>
+      </button>
+
+      <button type="button" class="nav-item" data-nav-target="history">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+        </svg>
+        <span class="nav-label">Histórico</span>
+      </button>
+
+      <button type="button" class="nav-item" data-nav-target="settings">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+        <span class="nav-label">Ajustes</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Modal acessível de confirmação -->
+  <div id="confirm-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title" hidden>
+    <div class="modal-dialog card">
+      <h2 id="confirm-modal-title" class="settings-group-title">Confirmar ação</h2>
+      <p id="confirm-modal-message" class="settings-group-desc"></p>
+      <div class="modal-actions">
+        <button type="button" id="btn-modal-cancel" class="btn btn--ghost btn--sm">Cancelar</button>
+        <button type="button" id="btn-modal-secondary" class="btn btn--secondary btn--sm" hidden></button>
+        <button type="button" id="btn-modal-confirm" class="btn btn--primary btn--sm">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Região de notificações (toast) e anúncios para leitores de tela -->
+  <div id="toast-region" class="toast-region" role="status" aria-live="polite" aria-atomic="true"></div>
+  <div id="a11y-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

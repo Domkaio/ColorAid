@@ -1,0 +1,182 @@
+/**
+ * ColorAid — Modo Fotografia / Color Picker (picker.css)
+ * Canvas interativo local, controles de zoom, ajuste fino da mira e pontos fixados da sessão.
+ */
+
+.picker-stage {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.picker-dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--space-3);
+  padding: 3rem var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface-subtle);
+  border: 2px dashed var(--border-strong);
+  border-radius: 20px;
+}
+
+.picker-illustration {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 68px;
+  height: 68px;
+  border-radius: 20px;
+  background: var(--accent-lilac-soft);
+  color: var(--accent-lilac);
+}
+
+.picker-empty-title {
+  font-size: var(--text-lg);
+  font-weight: 800;
+}
+
+.picker-empty-desc {
+  max-width: 42ch;
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+.picker-workspace {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.picker-canvas-wrap {
+  position: relative;
+  width: 100%;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1.5px solid var(--border-strong);
+  background: #10131F;
+}
+
+.picker-canvas {
+  display: block;
+  width: 100%;
+  height: clamp(300px, 48dvh, 460px);
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.picker-zoom-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.picker-zoom-bar {
+  flex-wrap: wrap;
+}
+
+.picker-zoom-range {
+  flex: 1;
+  min-width: 80px;
+  height: 48px;
+  margin: 0;
+  accent-color: var(--accent-blue);
+}
+
+.picker-nudge-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.picker-nudge-buttons {
+  display: grid;
+  grid-template-columns: repeat(4, 48px);
+  gap: 6px;
+}
+
+.picker-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.picker-actions .btn {
+  padding-inline: var(--space-2);
+  font-size: var(--text-sm);
+}
+
+#btn-picker-save,
+#btn-picker-take-photo {
+  grid-column: 1 / -1;
+  min-height: 56px;
+  font-size: var(--text-base);
+}
+
+#btn-picker-clear { grid-column: auto; }
+
+.picker-session {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.picker-session-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: var(--space-2);
+}
+
+.picker-session-chip {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 48px;
+  padding: var(--space-2);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface-subtle);
+  text-align: left;
+}
+
+.picker-session-dot {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  flex-shrink: 0;
+}
+
+.picker-session-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-size: var(--text-xs);
+}
+
+.picker-session-meta strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+
+/* ===== ColorAid 2.0 — Fotografia / Color Picker ===== */
+.picker-dropzone { border: 2px dashed var(--accent-lilac); border-radius: 32px; background: linear-gradient(160deg, var(--accent-lilac-soft), var(--bg-surface) 90%); }
+.picker-illustration { width: 76px; height: 76px; border-radius: 26px; background: var(--tile-lilac); color: #fff; box-shadow: 0 10px 22px rgba(124, 58, 237, 0.35); }
+.picker-empty-title { font-weight: 800; letter-spacing: -0.01em; }
+.picker-canvas-wrap { border: 0; border-radius: 28px; box-shadow: var(--shadow-lg); background: #0A0818; }
+.picker-zoom-bar, .picker-nudge-bar { background: var(--bg-surface); border-radius: 22px; box-shadow: var(--shadow-sm); border: 0; padding: var(--space-3); }
+.picker-zoom-range { accent-color: var(--accent-lilac); }
+.picker-nudge-buttons .btn { min-width: 48px; border-radius: 16px; }
+.picker-actions { gap: var(--space-2); }
+.picker-session { border: 0; border-radius: 24px; background: var(--bg-surface); box-shadow: var(--shadow-sm); }
+.picker-session-list { gap: var(--space-2); }
+.picker-session-chip { border: 0; border-radius: 18px; background: var(--bg-surface-subtle); }
+.picker-session-dot { border: 3px solid var(--bg-surface); box-shadow: 0 0 0 2px var(--border-strong); }
