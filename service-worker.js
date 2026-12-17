@@ -4,7 +4,7 @@
  * Não armazena fotos do usuário nem requisições externas.
  */
 
-const CACHE_VERSION = 'coloraid-static-v8';
+const CACHE_VERSION = 'coloraid-static-v9';
 
 const CORE_ASSETS = [
   './',

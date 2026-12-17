@@ -235,10 +235,6 @@
   gap: var(--space-3);
 }
 
-.camera-disclaimer {
-  padding: var(--space-3) var(--space-4);
-}
-
 @media (max-width: 1023px) {
   body[data-route="camera"] {
     height: 100vh;

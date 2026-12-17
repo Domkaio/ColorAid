@@ -143,6 +143,11 @@ function closeConfirmModal(result) {
   }
 }
 
+function handleStopVoice() {
+  stopSpeaking();
+  showToast('Leitura por voz interrompida.');
+}
+
 function speakIfEnabled(text) {
   const { voiceEnabled } = settingsStore.getState();
   if (!voiceEnabled) {
@@ -270,10 +275,7 @@ function renderActiveDetails() {
       showToast(ok ? `${label} copiado para a área de transferência.` : 'Não foi possível copiar automaticamente.');
     },
     onSpeak: (analysis) => speakIfEnabled(formatColorSpeech(analysis)),
-    onStopSpeak: () => {
-      stopSpeaking();
-      showToast('Leitura por voz interrompida.');
-    },
+    onStopSpeak: handleStopVoice,
     onToggleFavorite: async (sample) => {
       try {
         const updated = await favoritesService.toggle(sample.id);
@@ -630,10 +632,7 @@ function setupCameraModule() {
     speakIfEnabled(formatColorSpeech(sampleData));
   });
 
-  stopVoiceBtn?.addEventListener('click', () => {
-    stopSpeaking();
-    showToast('Leitura por voz interrompida.');
-  });
+  stopVoiceBtn?.addEventListener('click', handleStopVoice);
 
   // Encerra a câmera automaticamente quando o aplicativo vai para segundo plano ou é suspenso
   const stopCameraOnHide = () => {
@@ -674,6 +673,7 @@ function setupPickerModule() {
   const pinBtn = document.getElementById('btn-picker-pin');
   const detailsBtn = document.getElementById('btn-picker-details');
   const speakBtn = document.getElementById('btn-picker-speak');
+  const stopVoiceBtn = document.getElementById('btn-picker-stop-voice');
 
   const sessionSection = document.getElementById('picker-session-section');
   const sessionList = document.getElementById('picker-session-list');
@@ -1035,6 +1035,8 @@ function setupPickerModule() {
     if (!sampleData) return;
     speakIfEnabled(formatColorSpeech(sampleData));
   });
+
+  stopVoiceBtn?.addEventListener('click', handleStopVoice);
 
   window.addEventListener('resize', () => {
     if (router.getCurrentRoute() === 'picker') {
