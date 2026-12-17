@@ -41,7 +41,12 @@ import { createFavoritesService } from '../js/favorites.js';
 import { createSettingsStore, DEFAULT_SETTINGS, sanitizeSettings } from '../js/settings.js';
 import { createRouter, parseRouteFromHash, ROUTES } from '../js/navigation.js';
 import { isSpeechSupported, speakText, initAccessibility, announce } from '../js/accessibility.js';
-import { validateImageFile, mapViewportToImageCoords } from '../js/image-picker.js';
+import {
+  validateImageFile,
+  mapViewportToImageCoords,
+  mapImageToViewportCoords,
+  MAX_ZOOM,
+} from '../js/image-picker.js';
 import { classifyCameraError } from '../js/camera.js';
 
 let passed = 0;
@@ -447,6 +452,41 @@ await test('Color Picker: validação de arquivo (vazio, extensão, MIME) e mape
     zoom: 1,
   });
   assert.deepEqual({ x: centerPortrait.x, y: centerPortrait.y }, { x: 300, y: 600 });
+
+  // Zoom até 10x com deslocamento (pan): ida e volta entre pixel da imagem e viewport
+  assert.equal(MAX_ZOOM, 10);
+  for (const zoomLevel of [1, 2, 5, 10]) {
+    const panX = zoomLevel === 1 ? 0 : -45 * zoomLevel;
+    const panY = zoomLevel === 1 ? 0 : 30 * zoomLevel;
+    const targetImg = { x: 735, y: 412 };
+    const vp = mapImageToViewportCoords({
+      imageX: targetImg.x,
+      imageY: targetImg.y,
+      viewportWidth: 360,
+      viewportHeight: 280,
+      imageWidth: 1200,
+      imageHeight: 900,
+      zoom: zoomLevel,
+      panX,
+      panY,
+    });
+    const back = mapViewportToImageCoords({
+      pointerX: vp.x,
+      pointerY: vp.y,
+      viewportWidth: 360,
+      viewportHeight: 280,
+      imageWidth: 1200,
+      imageHeight: 900,
+      zoom: zoomLevel,
+      panX,
+      panY,
+    });
+    assert.deepEqual(
+      { x: back.x, y: back.y, inside: back.inside },
+      { x: targetImg.x, y: targetImg.y, inside: true },
+      `Falha no mapeamento de coordenadas em zoom ${zoomLevel}x`
+    );
+  }
 });
 
 // ------------------------------------------------------------------

@@ -518,7 +518,6 @@ function setupCameraModule() {
   const toggleLabel = document.getElementById('btn-camera-toggle-label');
   const freezeBtn = document.getElementById('btn-camera-freeze');
   const freezeLabel = document.getElementById('btn-camera-freeze-label');
-  const captureBtn = document.getElementById('btn-camera-capture');
   const switchBtn = document.getElementById('btn-camera-switch');
   const saveBtn = document.getElementById('btn-camera-save');
   const detailsBtn = document.getElementById('btn-camera-details');
@@ -539,10 +538,9 @@ function setupCameraModule() {
       if (toggleLabel) toggleLabel.textContent = state.active ? 'Encerrar câmera' : 'Iniciar câmera';
       if (freezeBtn) freezeBtn.disabled = !state.active;
       if (freezeLabel) freezeLabel.textContent = state.frozen ? 'Continuar' : 'Congelar';
-      if (captureBtn) captureBtn.disabled = !state.active;
       if (switchBtn) switchBtn.disabled = !state.active || !state.canSwitch;
       if (sendToPickerBtn) {
-        sendToPickerBtn.hidden = !(state.active && state.frozen && state.hasFrozenFrame);
+        sendToPickerBtn.disabled = !(state.active && state.frozen && state.hasFrozenFrame);
       }
 
       if (statusDot) {
@@ -570,6 +568,10 @@ function setupCameraModule() {
   });
 
   sendToPickerBtn?.addEventListener('click', () => {
+    const state = cameraController.getState();
+    if (!state.active || !state.frozen || !state.hasFrozenFrame) {
+      return;
+    }
     const frozenCanvas = cameraController.getFrozenFrameCanvas();
     if (!frozenCanvas || !pickerController) return;
     const loaded = pickerController.loadFromCanvas(frozenCanvas, 'Frame da câmera');
@@ -596,13 +598,6 @@ function setupCameraModule() {
   freezeBtn?.addEventListener('click', () => {
     const isFrozen = cameraController.toggleFreeze();
     showToast(isFrozen ? 'Imagem congelada.' : 'Leitura retomada.');
-  });
-
-  captureBtn?.addEventListener('click', () => {
-    const sample = cameraController.captureOnce();
-    if (sample) {
-      showToast(`Cor lida: ${sample.name} (${sample.hex}).`);
-    }
   });
 
   switchBtn?.addEventListener('click', async () => {
@@ -660,7 +655,6 @@ function setupPickerModule() {
   const initialActions = document.getElementById('picker-initial-actions');
   const emptyState = document.getElementById('picker-empty-state');
   const workspace = document.getElementById('picker-workspace');
-  const modePill = document.getElementById('picker-mode-pill');
   const errorBox = document.getElementById('picker-error-box');
   const errorText = document.getElementById('picker-error-text');
 
@@ -675,8 +669,6 @@ function setupPickerModule() {
   const zoomInBtn = document.getElementById('btn-picker-zoom-in');
   const zoomOutBtn = document.getElementById('btn-picker-zoom-out');
   const zoomResetBtn = document.getElementById('btn-picker-zoom-reset');
-  const panModeBtn = document.getElementById('btn-picker-pan-mode');
-  let panMode = false;
 
   const saveBtn = document.getElementById('btn-picker-save');
   const pinBtn = document.getElementById('btn-picker-pin');
@@ -692,31 +684,12 @@ function setupPickerModule() {
     if (initialActions) initialActions.hidden = Boolean(hasImage);
   }
 
-  function updatePanModeUI(enabled) {
-    panMode = Boolean(enabled);
-    if (panModeBtn) {
-      panModeBtn.setAttribute('aria-pressed', String(panMode));
-      panModeBtn.textContent = panMode ? 'Movendo foto' : 'Mover foto';
-    }
-    if (modePill) {
-      modePill.textContent = 'Movendo foto';
-      modePill.hidden = !panMode;
-    }
-    if (canvasEl) {
-      canvasEl.style.cursor = panMode ? 'grab' : 'crosshair';
-    }
-  }
-
   function updateZoomUI(val) {
     const z = Number(val);
     if (zoomRange) zoomRange.value = String(z);
     if (zoomLabel) zoomLabel.textContent = `${z.toFixed(1)}x`;
-    if (panModeBtn) {
-      panModeBtn.hidden = z <= 1;
-    }
-    if (z <= 1 && panMode) {
-      updatePanModeUI(false);
-    }
+    if (zoomInBtn) zoomInBtn.disabled = z >= 10;
+    if (zoomOutBtn) zoomOutBtn.disabled = z <= 1;
   }
 
   function renderSessionSamples() {
@@ -796,7 +769,6 @@ function setupPickerModule() {
 
   clearBtn?.addEventListener('click', () => {
     pickerController.clearImage();
-    updatePanModeUI(false);
     setPickerHasImage(false);
     if (emptyState) emptyState.hidden = false;
     if (workspace) workspace.hidden = true;
@@ -810,11 +782,7 @@ function setupPickerModule() {
     showToast('Fotografia removida da memória.');
   });
 
-  panModeBtn?.addEventListener('click', () => {
-    updatePanModeUI(!panMode);
-  });
-
-  // Gestos no canvas: toque para selecionar, arraste com 1 dedo para pan quando ampliado e pinça (2 dedos) para zoom
+  // Gestos no canvas: toque para selecionar, arraste direto com 1 dedo para pan quando ampliado e pinça (2 dedos) para zoom até 10x
   const activePointers = new Map();
   let pinchStartDist = 0;
   let pinchStartZoom = 1;
@@ -831,8 +799,13 @@ function setupPickerModule() {
     return Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
   }
 
+  canvasEl?.addEventListener('dragstart', (e) => e.preventDefault());
+  canvasEl?.addEventListener('selectstart', (e) => e.preventDefault());
+  canvasEl?.addEventListener('mousedown', (e) => e.preventDefault());
+
   canvasEl?.addEventListener('pointerdown', (e) => {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
+    e.preventDefault();
     activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     try {
       canvasEl.setPointerCapture?.(e.pointerId);
@@ -853,7 +826,7 @@ function setupPickerModule() {
       isPanDragging = false;
       dragStartX = lastPointerX = e.clientX;
       dragStartY = lastPointerY = e.clientY;
-      if (!panMode && pickerController.getState().zoom <= 1) {
+      if (pickerController.getState().zoom <= 1) {
         pickerController.selectAtViewportPoint(e.clientX, e.clientY);
       }
     }
@@ -878,16 +851,9 @@ function setupPickerModule() {
       lastPointerX = e.clientX;
       lastPointerY = e.clientY;
 
-      if (panMode) {
-        isPanDragging = true;
-        pickerController.panBy(dx, dy);
-      } else if (zoom > 1) {
+      if (zoom > 1) {
         if (isPanDragging || Math.hypot(e.clientX - dragStartX, e.clientY - dragStartY) > 6) {
           isPanDragging = true;
-          if (modePill) {
-            modePill.textContent = 'Movendo foto';
-            modePill.hidden = false;
-          }
           pickerController.panBy(dx, dy);
         }
       } else {
@@ -904,7 +870,6 @@ function setupPickerModule() {
       activePointers.size === 1 &&
       !wasPinching &&
       !isPanDragging &&
-      !panMode &&
       pickerController.getState().zoom > 1
     ) {
       pickerController.selectAtViewportPoint(e.clientX, e.clientY);
@@ -917,25 +882,26 @@ function setupPickerModule() {
     if (activePointers.size === 0) {
       wasPinching = false;
       isPanDragging = false;
-      if (modePill && !panMode) {
-        modePill.hidden = true;
-      }
     }
   };
   canvasEl?.addEventListener('pointerup', handlePointerEnd);
   canvasEl?.addEventListener('pointercancel', handlePointerEnd);
 
-  // Zoom
+  // Zoom (1x até 10x)
   zoomRange?.addEventListener('input', () => {
     const z = pickerController.setZoom(Number(zoomRange.value));
     updateZoomUI(z);
   });
   zoomInBtn?.addEventListener('click', () => {
-    const z = pickerController.setZoom(pickerController.getState().zoom + 0.5);
+    const current = pickerController.getState().zoom;
+    const step = current >= 4 ? 1 : 0.5;
+    const z = pickerController.setZoom(current + step);
     updateZoomUI(z);
   });
   zoomOutBtn?.addEventListener('click', () => {
-    const z = pickerController.setZoom(pickerController.getState().zoom - 0.5);
+    const current = pickerController.getState().zoom;
+    const step = current > 4 ? 1 : 0.5;
+    const z = pickerController.setZoom(current - step);
     updateZoomUI(z);
   });
   zoomResetBtn?.addEventListener('click', () => {

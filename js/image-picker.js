@@ -9,6 +9,7 @@ import { RETICLE_SAMPLE_PX } from './camera.js';
 
 const MAX_IMAGE_FILE_BYTES = 25 * 1024 * 1024; // 25 MB
 const MAX_PROCESSING_DIMENSION = 2048;         // Limite seguro para memória em Android
+export const MAX_ZOOM = 10;
 const IMAGE_EXTENSION_RE = /\.(jpe?g|png|webp|gif|bmp|avif|heic|heif)$/i;
 
 /**
@@ -184,7 +185,7 @@ export function createImagePickerController({
   let sessionSamples = [];
 
   function clampPan(vpW, vpH) {
-    if (!hasImage) {
+    if (!hasImage || zoom <= 1) {
       panX = 0;
       panY = 0;
       return;
@@ -192,8 +193,8 @@ export function createImagePickerController({
     const baseScale = Math.min(vpW / imageWidth, vpH / imageHeight);
     const drawW = imageWidth * baseScale * zoom;
     const drawH = imageHeight * baseScale * zoom;
-    const maxPanX = Math.max(0, (drawW - vpW) / 2 + 40);
-    const maxPanY = Math.max(0, (drawH - vpH) / 2 + 40);
+    const maxPanX = drawW > vpW ? (drawW - vpW) / 2 + 24 : 0;
+    const maxPanY = drawH > vpH ? (drawH - vpH) / 2 + 24 : 0;
     panX = Math.max(-maxPanX, Math.min(maxPanX, panX));
     panY = Math.max(-maxPanY, Math.min(maxPanY, panY));
   }
@@ -204,8 +205,8 @@ export function createImagePickerController({
     }
 
     const rect = canvasEl.getBoundingClientRect();
-    const vpW = Math.max(240, Math.round(rect.width || 320));
-    const vpH = Math.max(240, Math.round(rect.height || 300));
+    const vpW = Math.max(1, Math.round(rect.width || 320));
+    const vpH = Math.max(1, Math.round(rect.height || 260));
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
     if (canvasEl.width !== Math.round(vpW * dpr) || canvasEl.height !== Math.round(vpH * dpr)) {
@@ -298,14 +299,18 @@ export function createImagePickerController({
       return null;
     }
     const rect = canvasEl.getBoundingClientRect();
+    const vpW = Math.max(1, Math.round(rect.width || 320));
+    const vpH = Math.max(1, Math.round(rect.height || 260));
     const pointerX = clientX - rect.left;
     const pointerY = clientY - rect.top;
+
+    clampPan(vpW, vpH);
 
     const coords = mapViewportToImageCoords({
       pointerX,
       pointerY,
-      viewportWidth: rect.width,
-      viewportHeight: rect.height,
+      viewportWidth: vpW,
+      viewportHeight: vpH,
       imageWidth,
       imageHeight,
       zoom,
@@ -430,11 +435,16 @@ export function createImagePickerController({
 
     setZoom(nextZoom) {
       if (!hasImage) return zoom;
-      const clamped = Math.max(1, Math.min(5, Number(nextZoom) || 1));
+      const prevZoom = zoom;
+      const clamped = Math.max(1, Math.min(MAX_ZOOM, Number(nextZoom) || 1));
       zoom = Number(clamped.toFixed(2));
-      if (zoom === 1) {
+      if (zoom <= 1) {
         panX = 0;
         panY = 0;
+      } else if (prevZoom > 0 && zoom !== prevZoom) {
+        const ratio = zoom / prevZoom;
+        panX *= ratio;
+        panY *= ratio;
       }
       render();
       return zoom;

@@ -35,6 +35,15 @@ Cada funcionalidade deverá ser validada antes de avançar para a próxima etapa
 
 ## 3. Histórico de Execuções
 
+### Validação UX/UI V4 — Zoom 10x e Simplificação dos Controles (2026-12-17)
+- **Suíte automatizada (`node tests/run-tests.mjs`):** **19/19 PASSOU** (incluindo 34/34 pares Sharma 2005 e mapeamento exato de coordenadas ida e volta em `1x`, `2x`, `5x` e `10x` com `panX`/`panY`) + `node --check` em todos os módulos JS e `service-worker.js` **PASSOU**.
+- **Validação no navegador (`http://127.0.0.1:4173/ColorAid/`):**
+  - **Viewports testadas:** `320×720`, `360×800`, `390×844`, `430×932` e desktop `1280×800` — **0 erros de console**, **0 falhas HTTP** (`21/21` HTTP 200) e **0 overflow horizontal**.
+  - **Câmera:** `#btn-camera-capture` / `"Ler agora"` removidos (`count: 0`); botão único `#btn-camera-send-to-picker` (`"Enviar para Foto"`) presente em `.camera-controls`, desabilitado quando não há frame congelado, sem navegação inválida; câmera fixa preservada durante rolagem.
+  - **Foto:** `#btn-picker-pan-mode`, `#picker-mode-pill` e textos `"Mover foto"` / `"Movendo foto"` ausentes (`count: 0`); slider com `max="10"` e botões `-`/`+` desabilitados nos limites (`1.0x` e `10.0x`).
+  - **Zoom 1x/2x/5x/10x e arraste + amostragem:** em `5.0x`, arraste único `-150px, -150px` + toque no centro leu exatamente `#1E3A8A · RGB(30, 58, 138)` (`Azul · Escuro`); arraste inverso `+300px, +300px` + toque no centro leu exatamente `#DC2626 · RGB(220, 38, 38)` (`Vermelho · Vivo`); em `10.0x`, leitura e clamp validados; reset para `1.0x` retornou ao enquadramento original (`#FACC15` no quadrante inferior esquerdo).
+- **Pendente de validação em Android físico:** gesto físico de pinça com 2 dedos até `10x` em tela touch, congelamento de câmera traseira real com transferência via `"Enviar para Foto"` e leitura com TalkBack.
+
 ### Validação UX/UI V3 — Estabilidade, Câmera, Foto e Histórico (2026-12-17)
 - **Suíte automatizada (`node tests/run-tests.mjs`):** **19/19 PASSOU** (incluindo 34/34 pares oficiais Sharma, Wu & Dalal 2005 e nova suíte para `formatFamilyAndTone` / `analyzeColor().shortLabel`) + `node --check` em todos os módulos JS e `service-worker.js` **PASSOU**.
 - **Viewports testadas no navegador (`http://127.0.0.1:4173/ColorAid/`):** `320×720`, `360×800`, `390×844`, `430×932` e desktop `1280×800` — **0 erros de console**, **0 falhas de rede** (`21/21` HTTP 200) e **0 overflow horizontal**.
