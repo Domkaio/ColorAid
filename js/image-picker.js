@@ -373,11 +373,11 @@ export function createImagePickerController({
 
     selectAtViewportPoint,
 
-    nudgeCursor(dx, dy) {
+    nudgeCursor(dx, dy, { stepScale = 1 } = {}) {
       if (!hasImage) return null;
-      const step = Math.max(1, Math.round(12 / zoom));
-      cursorX = Math.max(0, Math.min(imageWidth - 1, cursorX + dx * step));
-      cursorY = Math.max(0, Math.min(imageHeight - 1, cursorY + dy * step));
+      const baseStep = Math.max(1, Math.round((6 * stepScale) / zoom));
+      cursorX = Math.max(0, Math.min(imageWidth - 1, cursorX + dx * baseStep));
+      cursorY = Math.max(0, Math.min(imageHeight - 1, cursorY + dy * baseStep));
       render();
       return sampleAtCursor();
     },

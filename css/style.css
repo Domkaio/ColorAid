@@ -289,3 +289,57 @@ body::before {
 .section-title { font-weight: 800; font-size: var(--text-lg); letter-spacing: -0.01em; }
 .view--active { animation: view-in 260ms cubic-bezier(0.2, 0.8, 0.2, 1); }
 @keyframes view-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* ===== Mobile UX v2 — Header compacto nas telas internas ===== */
+body[data-route="home"] .brand-subtitle {
+  display: none;
+}
+
+body:not([data-route="home"]) .header-inner {
+  height: 50px;
+}
+
+body:not([data-route="home"]) .brand-mark {
+  width: 30px;
+  height: 30px;
+  padding: 4px;
+  border-radius: 10px;
+}
+
+body:not([data-route="home"]) .brand-name {
+  display: none;
+}
+
+body:not([data-route="home"]) .brand-subtitle {
+  font-size: var(--text-base);
+  font-weight: 800;
+  color: var(--text-primary);
+  letter-spacing: -0.01em;
+}
+
+/* Reduz espaço vertical redundante nas telas internas onde o header já identifica a seção */
+body:not([data-route="home"]) .app-main {
+  padding-top: var(--space-3);
+}
+
+#view-camera .page-intro,
+#view-picker .page-intro,
+#view-history .page-intro,
+#view-settings .page-intro {
+  gap: var(--space-1);
+}
+
+#view-camera .page-title,
+#view-picker .page-title,
+#view-history .page-title,
+#view-settings .page-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

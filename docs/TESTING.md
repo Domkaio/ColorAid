@@ -35,6 +35,13 @@ Cada funcionalidade deverá ser validada antes de avançar para a próxima etapa
 
 ## 3. Histórico de Execuções
 
+### Validação Mobile UX v2 (2026-12-17)
+- **Viewports testadas no navegador (`http://127.0.0.1:4173/ColorAid/`):** `320×720`, `360×800`, `390×844` e `430×932` — **0 overflow horizontal**, **0 erros de console** e **0 falhas de rede** (`21/21` HTTP 200).
+- **Câmera fixa durante rolagem:** `#camera-viewport` permaneceu fixo em `y=92` nas 3 larguras testadas (`320×720`, `360×800`, `390×844`) enquanto `.camera-controls-scroll` rolou até o último elemento com folga acima da navegação inferior.
+- **Header compacto:** `60px` na Home vs `50px` nas telas internas sem repetição de título gigante.
+- **Color Picker e movimento contínuo:** botões iniciais medidos com largura igual (`318×56px` e `318×54px` em `390px`); segurar setas esquerda/cima por `600ms` (inclusive soltando fora do botão) moveu continuamente a mira entre quadrantes (`#FF8000 → #008000 → #FF0000`) e interrompeu imediatamente ao soltar.
+- **Suíte automatizada (`node tests/run-tests.mjs`):** **18/18 PASSOU** (34/34 pares Sharma 2005) + `node --check` **PASSOU**.
+
 ### Regressão Final Multi-Viewport e Pré-Refinamento Visual (2026-12-17)
 - **Viewports verificadas no navegador (`http://127.0.0.1:4173`):** `360×800`, `390×844`, `430×932` (mobile Android) e `1280×800` (desktop) — zero overflow horizontal, zero elementos cortados ou sobrepostos, **0 erros de console** e **0 falhas de rede** (44/44 requisições HTTP 200).
 - **Bug de produção encontrado e corrigido:** `service-worker.js` servia ativos JS em `cache-first` (`coloraid-static-v1`) enquanto `index.html` era `network-first`, causando dessincronização entre HTML novo e JS antigo em cache após atualizações. Corrigido para `coloraid-static-v2` com estratégia `network-first` + fallback offline para todos os ativos da mesma origem.

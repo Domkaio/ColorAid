@@ -456,6 +456,7 @@ async function refreshHistoryAndCounts() {
  */
 function applyRouteToUI(routeId, { focusMain = false } = {}) {
   const meta = ROUTES[routeId] || ROUTES.home;
+  document.body.setAttribute('data-route', meta.id);
 
   if (meta.id !== 'camera' && cameraController?.getState().active) {
     cameraController.stop();
@@ -849,12 +850,90 @@ function setupPickerModule() {
     updateZoomUI(z);
   });
 
-  // Ajuste fino da mira por botões direcionais
+  // Ajuste fino da mira com movimento contínuo ao segurar (toque, mouse e teclado)
+  let nudgeDelayTimer = null;
+  let nudgeRepeatTimer = null;
+  let activeNudgeBtn = null;
+  let activePointerId = null;
+
+  function stopContinuousNudge() {
+    if (nudgeDelayTimer !== null) {
+      window.clearTimeout(nudgeDelayTimer);
+      nudgeDelayTimer = null;
+    }
+    if (nudgeRepeatTimer !== null) {
+      window.clearInterval(nudgeRepeatTimer);
+      nudgeRepeatTimer = null;
+    }
+    if (activeNudgeBtn) {
+      activeNudgeBtn.classList.remove('is-holding');
+      if (activePointerId !== null && activeNudgeBtn.hasPointerCapture?.(activePointerId)) {
+        try {
+          activeNudgeBtn.releasePointerCapture(activePointerId);
+        } catch {
+          // Ignora se a captura já foi encerrada pelo navegador.
+        }
+      }
+      activeNudgeBtn = null;
+    }
+    activePointerId = null;
+  }
+
   document.querySelectorAll('[data-picker-nudge]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const [dx, dy] = btn.getAttribute('data-picker-nudge').split(',').map(Number);
-      pickerController.nudgeCursor(dx, dy);
+    const [dx, dy] = btn.getAttribute('data-picker-nudge').split(',').map(Number);
+
+    btn.addEventListener('contextmenu', (e) => e.preventDefault());
+
+    btn.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      e.preventDefault();
+      stopContinuousNudge();
+
+      activeNudgeBtn = btn;
+      activePointerId = e.pointerId;
+      btn.classList.add('is-holding');
+
+      try {
+        btn.setPointerCapture?.(e.pointerId);
+      } catch {
+        // Fallback seguro quando setPointerCapture não está disponível.
+      }
+
+      // Incremento imediato para toque rápido preciso
+      pickerController.nudgeCursor(dx, dy, { stepScale: 1 });
+
+      const startedAt = Date.now();
+      nudgeDelayTimer = window.setTimeout(() => {
+        nudgeDelayTimer = null;
+        nudgeRepeatTimer = window.setInterval(() => {
+          const heldMs = Date.now() - startedAt;
+          const stepScale = heldMs > 700 ? 2.2 : heldMs > 350 ? 1.5 : 1;
+          pickerController.nudgeCursor(dx, dy, { stepScale });
+        }, 55);
+      }, 200);
     });
+
+    btn.addEventListener('pointerup', stopContinuousNudge);
+    btn.addEventListener('pointercancel', stopContinuousNudge);
+    btn.addEventListener('lostpointercapture', stopContinuousNudge);
+    btn.addEventListener('pointerleave', (e) => {
+      if (activePointerId !== null && !btn.hasPointerCapture?.(e.pointerId)) {
+        stopContinuousNudge();
+      }
+    });
+
+    // Acessibilidade por teclado (Enter / Espaço) sem duplicar com pointerdown
+    btn.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        pickerController.nudgeCursor(dx, dy, { stepScale: e.repeat ? 1.5 : 1 });
+      }
+    });
+  });
+
+  window.addEventListener('blur', stopContinuousNudge);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stopContinuousNudge();
   });
 
   saveBtn?.addEventListener('click', async () => {

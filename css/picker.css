@@ -180,3 +180,48 @@
 .picker-session-list { gap: var(--space-2); }
 .picker-session-chip { border: 0; border-radius: 18px; background: var(--bg-surface-subtle); }
 .picker-session-dot { border: 3px solid var(--bg-surface); box-shadow: 0 0 0 2px var(--border-strong); }
+
+/* ===== Mobile UX v2 — Color Picker equilibrado + toque contínuo na mira ===== */
+.picker-source-actions {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+}
+
+.picker-source-actions .btn {
+  width: 100%;
+  min-height: 54px;
+  font-size: var(--text-base);
+}
+
+#btn-picker-take-photo {
+  grid-column: auto;
+}
+
+#btn-picker-clear {
+  min-height: 46px;
+  font-size: var(--text-sm);
+}
+
+@media (min-width: 480px) {
+  .picker-source-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  #btn-picker-clear {
+    grid-column: 1 / -1;
+  }
+}
+
+.picker-nudge-buttons .btn {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.picker-nudge-buttons .btn.is-holding {
+  background: var(--accent-blue-soft);
+  color: var(--accent-blue);
+  transform: scale(0.95);
+}

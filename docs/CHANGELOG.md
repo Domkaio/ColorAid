@@ -4,6 +4,12 @@ Todas as mudanças relevantes do projeto serão documentadas neste arquivo.
 
 ## [Não lançado]
 
+### Segunda Rodada de UX/UI Mobile
+- **Câmera fixa durante rolagem (`index.html`, `css/camera.css`):** separada a área fixa (`.camera-pinned` com viewport `clamp(180px, 32dvh, 270px)` e cartão de leitura) da área rolável independente de controles (`.camera-controls-scroll`), mantendo a câmera visível ao rolar e respeitando a navegação inferior.
+- **Cabeçalho compacto nas telas internas (`css/style.css`, `js/app.js`):** mantida a marca completa na Home (`60px`) e reduzido o header para `50px` nas telas internas com título da seção integrado, eliminando repetição de `<h1>` gigante.
+- **Color Picker e movimento contínuo da mira (`index.html`, `css/picker.css`, `js/image-picker.js`, `js/app.js`):** equilibrados os botões iniciais "Tirar fotografia" e "Escolher da galeria" (`width: 100%`, `>= 54px`), padronizados ícones SVG de zoom/setas e implementado movimento contínuo ao pressionar e segurar as setas de ajuste fino (toque, mouse e teclado).
+- **Home e navegação inferior (`index.html`, `css/components.css`, `service-worker.js`):** removido o selo `"100% local e privado"`, refinada a pílula ativa da barra inferior para larguras a partir de `320px` e atualizado `CACHE_VERSION` para `coloraid-static-v6`.
+
 ### Refinamento visual completo (Claude)
 - Novo visual nos 8 arquivos CSS: Home com anel cromático e atalhos 2×2, câmera com área maior e mira centralizada, ações primárias em destaque, navegação inferior com indicador em pílula.
 - Ícones nos botões, alvos de toque de 48px, remoção de `backdrop-filter` (desempenho), textos da Home mais curtos.

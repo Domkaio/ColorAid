@@ -219,5 +219,122 @@
 .camera-readout-codes { font-size: var(--text-sm); color: var(--text-secondary); }
 .camera-controls { gap: var(--space-3); }
 .camera-controls .btn { min-height: 52px; }
-#btn-camera-toggle { min-height: 60px; border-radius: 20px; }
-#btn-camera-save { border-radius: 20px; }
+#btn-camera-toggle { min-height: 56px; border-radius: 18px; }
+#btn-camera-save { border-radius: 18px; }
+
+/* ===== Mobile UX v2 — Câmera fixa no topo + controles com rolagem independente ===== */
+.camera-pinned {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+
+.camera-controls-scroll {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.camera-disclaimer {
+  padding: var(--space-3) var(--space-4);
+}
+
+@media (max-width: 1023px) {
+  body[data-route="camera"] {
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  body[data-route="camera"] .app-shell {
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  body[data-route="camera"] .app-main {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    padding-top: var(--space-2);
+    padding-bottom: 0;
+  }
+
+  body[data-route="camera"] #view-camera {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    gap: var(--space-2);
+  }
+
+  body[data-route="camera"] #view-camera .page-intro {
+    flex-shrink: 0;
+  }
+
+  body[data-route="camera"] .camera-stage {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    padding: 0;
+    background: transparent;
+    box-shadow: none;
+    gap: var(--space-3);
+  }
+
+  body[data-route="camera"] .camera-viewport,
+  body[data-route="camera"] .camera-overlay {
+    min-height: clamp(180px, 32dvh, 270px);
+    height: clamp(180px, 32dvh, 270px);
+    border-radius: 24px;
+  }
+
+  body[data-route="camera"] .camera-viewport::after {
+    inset: 44px 18px 46px;
+  }
+
+  body[data-route="camera"] .camera-readout {
+    margin-top: -20px;
+    margin-inline: var(--space-2);
+    padding: var(--space-3);
+    gap: var(--space-3);
+    border-radius: 20px;
+  }
+
+  body[data-route="camera"] .camera-readout-swatch {
+    width: 56px;
+    height: 56px;
+    border-radius: 16px;
+  }
+
+  body[data-route="camera"] .camera-readout-name {
+    font-size: var(--text-base);
+  }
+
+  body[data-route="camera"] .camera-readout-codes {
+    font-size: var(--text-xs);
+  }
+
+  body[data-route="camera"] .camera-controls-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    padding: var(--space-1) 2px calc(var(--nav-height) + var(--safe-bottom) + var(--space-5));
+  }
+
+  body[data-route="camera"] .camera-controls {
+    gap: var(--space-2);
+  }
+
+  body[data-route="camera"] .camera-controls .btn {
+    min-height: 48px;
+  }
+
+  body[data-route="camera"] #btn-camera-toggle,
+  body[data-route="camera"] #btn-camera-save {
+    min-height: 52px;
+  }
+}
