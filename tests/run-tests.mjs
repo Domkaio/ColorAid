@@ -29,6 +29,7 @@ import {
   analyzeColor,
   analyzeRegion,
   compareColors,
+  formatFamilyAndTone,
 } from '../js/color-engine.js';
 import {
   createColorStorage,
@@ -613,6 +614,43 @@ await test('Settings, Router (incluindo details e compare) e Accessibility', () 
   initAccessibility((m) => { msg = m; });
   announce('Teste A11y');
   assert.equal(msg, 'Teste A11y');
+});
+
+await test('Identificação estável (Família · Tom) via formatFamilyAndTone e analyzeColor', () => {
+  assert.deepEqual(formatFamilyAndTone({ h: 0, s: 0, l: 100 }, 'Branco'), {
+    tone: 'Puro',
+    shortLabel: 'Branco · Puro',
+  });
+  assert.deepEqual(formatFamilyAndTone({ h: 0, s: 0, l: 0 }, 'Preto'), {
+    tone: 'Puro',
+    shortLabel: 'Preto · Puro',
+  });
+  assert.deepEqual(formatFamilyAndTone({ h: 220, s: 80, l: 22 }, 'Azul'), {
+    tone: 'Escuro',
+    shortLabel: 'Azul · Escuro',
+  });
+  assert.deepEqual(formatFamilyAndTone({ h: 120, s: 65, l: 82 }, 'Verde'), {
+    tone: 'Claro',
+    shortLabel: 'Verde · Claro',
+  });
+  assert.deepEqual(formatFamilyAndTone({ h: 55, s: 92, l: 52 }, 'Amarelo'), {
+    tone: 'Vivo',
+    shortLabel: 'Amarelo · Vivo',
+  });
+  assert.deepEqual(formatFamilyAndTone({ h: 270, s: 18, l: 50 }, 'Roxo'), {
+    tone: 'Suave',
+    shortLabel: 'Roxo · Suave',
+  });
+  assert.deepEqual(formatFamilyAndTone({ h: 10, s: 55, l: 48 }, 'Vermelho'), {
+    tone: 'Médio',
+    shortLabel: 'Vermelho · Médio',
+  });
+
+  const navy = analyzeColor('#1E3A8A');
+  assert.equal(navy.shortLabel, 'Azul · Escuro');
+  assert.equal(navy.tone, 'Escuro');
+  const brightYellow = analyzeColor('#FACC15');
+  assert.equal(brightYellow.shortLabel, 'Amarelo · Vivo');
 });
 
 console.log(`\nResultado: ${passed}/${passed} testes passaram.`);

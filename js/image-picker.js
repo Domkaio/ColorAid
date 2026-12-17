@@ -371,6 +371,52 @@ export function createImagePickerController({
       }
     },
 
+    /**
+     * Carrega uma imagem diretamente de um canvas (ex.: frame congelado da aba Câmera)
+     * sem exigir salvamento na galeria.
+     */
+    loadFromCanvas(inputCanvas, label = 'Frame da câmera') {
+      if (!inputCanvas || !inputCanvas.width || !inputCanvas.height || !sourceCanvas || !sourceCtx) {
+        onError?.('Nenhuma imagem congelada disponível para transferir.');
+        return false;
+      }
+
+      try {
+        const longest = Math.max(inputCanvas.width, inputCanvas.height);
+        const scale = longest > MAX_PROCESSING_DIMENSION ? MAX_PROCESSING_DIMENSION / longest : 1;
+
+        imageWidth = Math.max(1, Math.round(inputCanvas.width * scale));
+        imageHeight = Math.max(1, Math.round(inputCanvas.height * scale));
+
+        sourceCanvas.width = imageWidth;
+        sourceCanvas.height = imageHeight;
+        sourceCtx.clearRect(0, 0, imageWidth, imageHeight);
+        sourceCtx.drawImage(inputCanvas, 0, 0, imageWidth, imageHeight);
+
+        hasImage = true;
+        zoom = 1;
+        panX = 0;
+        panY = 0;
+        cursorX = Math.floor(imageWidth / 2);
+        cursorY = Math.floor(imageHeight / 2);
+        sessionSamples = [];
+
+        onImageLoaded?.({
+          width: imageWidth,
+          height: imageHeight,
+          zoom,
+          fileName: label,
+        });
+
+        render();
+        sampleAtCursor();
+        return true;
+      } catch (err) {
+        onError?.(err?.message || 'Erro ao transferir o frame da câmera.');
+        return false;
+      }
+    },
+
     selectAtViewportPoint,
 
     nudgeCursor(dx, dy, { stepScale = 1 } = {}) {

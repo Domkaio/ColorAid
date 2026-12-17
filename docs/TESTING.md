@@ -35,6 +35,14 @@ Cada funcionalidade deverá ser validada antes de avançar para a próxima etapa
 
 ## 3. Histórico de Execuções
 
+### Validação UX/UI V3 — Estabilidade, Câmera, Foto e Histórico (2026-12-17)
+- **Suíte automatizada (`node tests/run-tests.mjs`):** **19/19 PASSOU** (incluindo 34/34 pares oficiais Sharma, Wu & Dalal 2005 e nova suíte para `formatFamilyAndTone` / `analyzeColor().shortLabel`) + `node --check` em todos os módulos JS e `service-worker.js` **PASSOU**.
+- **Viewports testadas no navegador (`http://127.0.0.1:4173/ColorAid/`):** `320×720`, `360×800`, `390×844`, `430×932` e desktop `1280×800` — **0 erros de console**, **0 falhas de rede** (`21/21` HTTP 200) e **0 overflow horizontal**.
+- **Câmera fixa e textos removidos:** `#camera-viewport` permaneceu fixo durante rolagem de `.camera-controls-scroll` nos viewports mobile; `#camera-readout` manteve altura constante de `76px`; textos removidos (`"Pronta para iniciar"`, `"Mira central (Média)"`, `"Processamento local"`) ausentes.
+- **Foto fixa, 0px de oscilação e pílula de pan:** após upload de imagem `240×240 px`, `.picker-pinned` permaneceu fixo ao rolar controles; cliques nos 4 quadrantes alternaram `Família · Tom` (`Vermelho · Vivo`, `Verde · Vivo`, `Amarelo · Vivo`, `Azul · Escuro`) mantendo altura do readout fixa em `76px` e `#btn-picker-save` imóvel em `y=564px` (`0px` de drift); ao ativar `Mover foto` em `2.0x`, `#picker-mode-pill` apareceu sobre a imagem (sem toast próximo aos botões inferiores) e desapareceu ao sair do modo.
+- **Histórico compacto:** bug de sobreposição de grade 2-colunas detectado na primeira passagem em `css/colors.css` e corrigido; na revalidação, cartões `.sample-item--compact` mediram `70.59px` de altura em `390×844`, `430×932` e `1280×800`, e `82.59px` em `320×720` e `360×800`, com 0 sobreposições e favoritos/detalhes/tema escuro funcionais.
+- **Pendente de validação em Android físico:** congelamento de frame com câmera traseira real, transferência de frame real para a aba Foto, gesto físico de pinça com 2 dedos em tela touch e leitura com TalkBack.
+
 ### Validação Mobile UX v2 (2026-12-17)
 - **Viewports testadas no navegador (`http://127.0.0.1:4173/ColorAid/`):** `320×720`, `360×800`, `390×844` e `430×932` — **0 overflow horizontal**, **0 erros de console** e **0 falhas de rede** (`21/21` HTTP 200).
 - **Câmera fixa durante rolagem:** `#camera-viewport` permaneceu fixo em `y=92` nas 3 larguras testadas (`320×720`, `360×800`, `390×844`) enquanto `.camera-controls-scroll` rolou até o último elemento com folga acima da navegação inferior.

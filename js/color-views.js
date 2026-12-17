@@ -4,12 +4,18 @@
  * Favoritos, Detalhes da Cor, Comparação e diálogo de confirmação, mantendo app.js limpo.
  */
 
-import { analyzeColor, compareColors } from './color-engine.js';
+import { analyzeColor, compareColors, formatFamilyAndTone } from './color-engine.js';
 
 const SOURCE_LABELS = Object.freeze({
   'live-camera': 'Câmera ao vivo',
   'photo-picker': 'Fotografia / Picker',
   imported: 'Importada',
+});
+
+const SOURCE_SHORT_LABELS = Object.freeze({
+  'live-camera': 'Câmera',
+  'photo-picker': 'Foto',
+  imported: 'Backup',
 });
 
 export function formatDateTimePtBr(isoString) {
@@ -25,6 +31,37 @@ export function formatDateTimePtBr(isoString) {
   } catch {
     return isoString || '—';
   }
+}
+
+export function formatCompactDateTimePtBr(isoString) {
+  try {
+    const date = new Date(isoString);
+    return new Intl.DateTimeFormat('pt-BR', {
+      day: '2-digit',
+      month: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+    }).format(date);
+  } catch {
+    return '—';
+  }
+}
+
+function createSvgIcon(paths, { filled = false } = {}) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('class', 'icon');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  if (filled) {
+    svg.style.fill = 'currentColor';
+  }
+  paths.forEach(([tag, attrs]) => {
+    const el = document.createElementNS(ns, tag);
+    Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, String(v)));
+    svg.appendChild(el);
+  });
+  return svg;
 }
 
 export function formatRgbString(rgb) {
@@ -101,7 +138,8 @@ export async function copyTextToClipboard(text) {
 }
 
 /**
- * Renderiza a lista de amostras em Histórico ou Favoritos.
+ * Renderiza a lista compacta de amostras em Histórico ou Favoritos.
+ * Prioriza amostra visual, Família · Tom, HEX e origem + data/hora curta.
  */
 export function renderSampleList(containerEl, samples, { onOpen, onToggleFavorite, onDelete, onCompare }) {
   if (!containerEl) return;
@@ -111,69 +149,92 @@ export function renderSampleList(containerEl, samples, { onOpen, onToggleFavorit
 
   samples.forEach((sample) => {
     const card = document.createElement('article');
-    card.className = 'sample-item card';
+    card.className = 'sample-item sample-item--compact card';
     card.setAttribute('data-sample-id', sample.id);
 
-    const swatch = document.createElement('div');
+    const shortLabel =
+      sample.hsl && sample.category
+        ? formatFamilyAndTone(sample.hsl, sample.category).shortLabel
+        : sample.name;
+
+    // Área principal clicável para abrir Detalhes da Cor
+    const mainBtn = document.createElement('button');
+    mainBtn.type = 'button';
+    mainBtn.className = 'sample-item-main';
+    mainBtn.setAttribute('aria-label', `Abrir detalhes de ${shortLabel}, ${sample.hex}`);
+    mainBtn.addEventListener('click', () => onOpen?.(sample));
+
+    const swatch = document.createElement('span');
     swatch.className = 'sample-item-swatch';
     swatch.style.backgroundColor = sample.hex;
     swatch.setAttribute('aria-hidden', 'true');
 
-    const body = document.createElement('div');
+    const body = document.createElement('span');
     body.className = 'sample-item-body';
 
-    const titleRow = document.createElement('div');
-    titleRow.className = 'sample-item-header';
-
-    const nameEl = document.createElement('h3');
+    const nameEl = document.createElement('span');
     nameEl.className = 'sample-item-name';
-    nameEl.textContent = sample.name;
+    nameEl.textContent = shortLabel;
 
-    const catBadge = document.createElement('span');
-    catBadge.className = 'badge badge--info';
-    catBadge.textContent = sample.category;
+    const hexEl = document.createElement('span');
+    hexEl.className = 'sample-item-codes';
+    hexEl.textContent = sample.hex;
 
-    titleRow.append(nameEl, catBadge);
-
-    const codesEl = document.createElement('p');
-    codesEl.className = 'sample-item-codes';
-    codesEl.textContent = `${sample.hex} · RGB(${sample.rgb.r}, ${sample.rgb.g}, ${sample.rgb.b})`;
-
-    const metaEl = document.createElement('p');
+    const metaEl = document.createElement('span');
     metaEl.className = 'sample-item-meta';
-    metaEl.textContent = `${SOURCE_LABELS[sample.source] || 'Local'} · ${formatDateTimePtBr(sample.createdAt)}`;
+    metaEl.textContent = `${SOURCE_SHORT_LABELS[sample.source] || 'Local'} · ${formatCompactDateTimePtBr(sample.createdAt)}`;
+
+    body.append(nameEl, hexEl, metaEl);
+    mainBtn.append(swatch, body);
 
     const actions = document.createElement('div');
     actions.className = 'sample-item-actions';
 
-    const openBtn = document.createElement('button');
-    openBtn.type = 'button';
-    openBtn.className = 'btn btn--primary btn--sm';
-    openBtn.textContent = 'Detalhes';
-    openBtn.addEventListener('click', () => onOpen?.(sample));
-
     const favBtn = document.createElement('button');
     favBtn.type = 'button';
-    favBtn.className = sample.favorite ? 'btn btn--secondary btn--sm is-favorite' : 'btn btn--ghost btn--sm';
+    favBtn.className = sample.favorite
+      ? 'btn btn--ghost btn--icon-only is-favorite'
+      : 'btn btn--ghost btn--icon-only';
     favBtn.setAttribute('aria-pressed', String(Boolean(sample.favorite)));
-    favBtn.textContent = sample.favorite ? 'Favorita' : 'Favoritar';
+    favBtn.setAttribute(
+      'aria-label',
+      sample.favorite ? `Remover ${shortLabel} dos favoritos` : `Favoritar ${shortLabel}`
+    );
+    favBtn.appendChild(
+      createSvgIcon(
+        [['polygon', { points: '12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2' }]],
+        { filled: Boolean(sample.favorite) }
+      )
+    );
     favBtn.addEventListener('click', () => onToggleFavorite?.(sample));
 
     const compareBtn = document.createElement('button');
     compareBtn.type = 'button';
-    compareBtn.className = 'btn btn--ghost btn--sm';
-    compareBtn.textContent = 'Comparar';
+    compareBtn.className = 'btn btn--ghost btn--icon-only';
+    compareBtn.setAttribute('aria-label', `Comparar ${shortLabel}`);
+    compareBtn.appendChild(
+      createSvgIcon([
+        ['circle', { cx: '9', cy: '12', r: '5' }],
+        ['circle', { cx: '15', cy: '12', r: '5' }],
+      ])
+    );
     compareBtn.addEventListener('click', () => onCompare?.(sample));
 
     const delBtn = document.createElement('button');
     delBtn.type = 'button';
-    delBtn.className = 'btn btn--danger-outline btn--sm';
-    delBtn.textContent = 'Excluir';
+    delBtn.className = 'btn btn--ghost btn--icon-only btn--icon-danger';
+    delBtn.setAttribute('aria-label', `Excluir ${shortLabel}`);
+    delBtn.appendChild(
+      createSvgIcon([
+        ['path', { d: 'M3 6h18' }],
+        ['path', { d: 'M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2' }],
+        ['path', { d: 'M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6' }],
+      ])
+    );
     delBtn.addEventListener('click', () => onDelete?.(sample));
 
-    actions.append(openBtn, favBtn, compareBtn, delBtn);
-    body.append(titleRow, codesEl, metaEl, actions);
-    card.append(swatch, body);
+    actions.append(favBtn, compareBtn, delBtn);
+    card.append(mainBtn, actions);
     fragment.appendChild(card);
   });
 

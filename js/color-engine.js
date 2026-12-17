@@ -172,11 +172,38 @@ export function classifyWcagContrast(ratio) {
 }
 
 /**
+ * Classifica o tom conciso da cor a partir de HSL e categoria para exibição estável
+ * durante a amostragem em tempo real (formato "Família · Tom").
+ */
+export function formatFamilyAndTone(hsl, category) {
+  let tone = 'Médio';
+  if (category === 'Branco') {
+    tone = hsl.l >= 96 ? 'Puro' : 'Suave';
+  } else if (category === 'Preto') {
+    tone = hsl.l <= 6 ? 'Puro' : 'Suave';
+  } else if (hsl.l <= 34) {
+    tone = 'Escuro';
+  } else if (hsl.l >= 72) {
+    tone = 'Claro';
+  } else if (hsl.s >= 72 && hsl.l > 34 && hsl.l < 72) {
+    tone = 'Vivo';
+  } else if (hsl.s <= 22) {
+    tone = 'Suave';
+  }
+
+  return {
+    tone,
+    shortLabel: `${category} · ${tone}`,
+  };
+}
+
+/**
  * Executa a análise completa de uma cor ({ r, g, b } ou string HEX).
  */
 export function analyzeColor(input) {
   const converted = convertColor(input);
   const identification = identifyColorName(converted.rgb);
+  const { tone, shortLabel } = formatFamilyAndTone(converted.hsl, identification.category);
   const relativeLuminance = getRelativeLuminance(converted.rgb);
   const contrastWithWhite = getContrastRatio(converted.rgb, WHITE_RGB);
   const contrastWithBlack = getContrastRatio(converted.rgb, BLACK_RGB);
@@ -192,6 +219,8 @@ export function analyzeColor(input) {
     ...converted,
     name: identification.name,
     category: identification.category,
+    tone,
+    shortLabel,
     description: identification.description,
     deltaE: identification.deltaE,
     confidence: identification.confidence,

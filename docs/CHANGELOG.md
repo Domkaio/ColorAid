@@ -4,6 +4,13 @@ Todas as mudanças relevantes do projeto serão documentadas neste arquivo.
 
 ## [Não lançado]
 
+### UX/UI V3 — Estabilidade, Câmera Congelada, Gestos na Foto e Histórico Compacto
+- **Identificação estável (`js/color-engine.js`, `js/app.js`, `css/camera.css`):** adicionada função pura `formatFamilyAndTone(hsl, category)` para exibir apenas `Família · Tom` (ex.: `Vermelho · Vivo`, `Azul · Escuro`) + `#HEX · RGB(...)` em cartão de leitura de altura fixa (`76px`) com amostra fixa (`52×52`) e truncamento em 1 linha, eliminando oscilações verticais que deslocavam botões durante a amostragem.
+- **Câmera congelada e envio direto para Foto (`js/camera.js`, `js/image-picker.js`, `index.html`, `js/app.js`, `css/camera.css`):** capturado frame estático em `<canvas id="camera-freeze-canvas">` ao congelar e adicionado botão discreto `#btn-camera-send-to-picker` que transfere o frame diretamente em memória (`loadFromCanvas`) para a aba Foto sem precisar salvar na galeria; removidos textos redundantes (`"Pronta para iniciar"`, `"Mira central (Média)"`, `"Processamento local"`).
+- **Aba Foto fixa e gestos de zoom (`index.html`, `css/picker.css`, `js/app.js`):** estruturada área fixa `.picker-pinned` com controles roláveis `.picker-controls-scroll` no mobile (`body.picker-has-image`), implementado zoom por pinça com 2 dedos (`1.0x–5.0x`) e pan com 1 dedo quando ampliado (`zoom > 1`), removidos textos explicativos permanentes e substituído o toast próximo aos botões inferiores por pílula discreta `#picker-mode-pill` sobre a própria imagem.
+- **Histórico compacto (`js/color-views.js`, `css/colors.css`):** cartões compactos em linha única no mobile (`70.6px–82.6px` de altura) exibindo amostra (`44×44`), `Família · Tom`, `#HEX`, origem + data/hora compactas (`Foto · DD/MM, HH:MM`) e ações por ícone (favoritar, comparar, excluir), preservando acesso completo à tela de Detalhes.
+- **PWA e testes (`service-worker.js`, `tests/run-tests.mjs`):** atualizado `CACHE_VERSION` para `coloraid-static-v7` e ampliada a suíte automatizada para `19/19` testes passando.
+
 ### Segunda Rodada de UX/UI Mobile
 - **Câmera fixa durante rolagem (`index.html`, `css/camera.css`):** separada a área fixa (`.camera-pinned` com viewport `clamp(180px, 32dvh, 270px)` e cartão de leitura) da área rolável independente de controles (`.camera-controls-scroll`), mantendo a câmera visível ao rolar e respeitando a navegação inferior.
 - **Cabeçalho compacto nas telas internas (`css/style.css`, `js/app.js`):** mantida a marca completa na Home (`60px`) e reduzido o header para `50px` nas telas internas com título da seção integrado, eliminando repetição de `<h1>` gigante.

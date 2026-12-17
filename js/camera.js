@@ -110,6 +110,7 @@ function waitForVideoMetadata(videoEl, timeoutMs = METADATA_WAIT_TIMEOUT_MS) {
  */
 export function createCameraController({
   videoEl,
+  freezeCanvasEl = null,
   onSample,
   onStateChange,
   onError,
@@ -121,6 +122,7 @@ export function createCameraController({
   let startToken = 0; // Previne race conditions entre start(), stop() e switchCamera()
   let active = false;
   let frozen = false;
+  let hasFrozenFrame = false;
   let facingMode = 'environment';
   let reticleSize = 'medium';
   let continuous = true;
@@ -139,12 +141,40 @@ export function createCameraController({
       onStateChange({
         active,
         frozen,
+        hasFrozenFrame,
         facingMode,
         reticleSize,
         continuous,
         canSwitch: availableCameras > 1,
         lastSample,
       });
+    }
+  }
+
+  function clearFrozenFrame() {
+    hasFrozenFrame = false;
+    if (freezeCanvasEl) {
+      freezeCanvasEl.hidden = true;
+      freezeCanvasEl.width = 0;
+      freezeCanvasEl.height = 0;
+    }
+  }
+
+  function captureFrozenFrame() {
+    if (!freezeCanvasEl || !videoEl || !videoEl.videoWidth || !videoEl.videoHeight) {
+      return false;
+    }
+    try {
+      freezeCanvasEl.width = videoEl.videoWidth;
+      freezeCanvasEl.height = videoEl.videoHeight;
+      const ctx = freezeCanvasEl.getContext('2d');
+      if (!ctx) return false;
+      ctx.drawImage(videoEl, 0, 0, videoEl.videoWidth, videoEl.videoHeight);
+      freezeCanvasEl.hidden = false;
+      hasFrozenFrame = true;
+      return true;
+    } catch {
+      return false;
     }
   }
 
@@ -248,6 +278,7 @@ export function createCameraController({
   function stopInternal() {
     startToken += 1;
     stopSamplingLoop();
+    clearFrozenFrame();
     stopTracks();
     active = false;
     frozen = false;
@@ -278,6 +309,7 @@ export function createCameraController({
 
       const myToken = ++startToken;
       stopSamplingLoop();
+      clearFrozenFrame();
       stopTracks();
 
       let candidateStream = null;
@@ -365,8 +397,10 @@ export function createCameraController({
       frozen = !frozen;
       if (frozen) {
         stopSamplingLoop();
+        captureFrozenFrame();
         videoEl?.pause();
       } else {
+        clearFrozenFrame();
         videoEl?.play().catch(() => {});
         if (continuous) {
           startSamplingLoop();
@@ -374,6 +408,10 @@ export function createCameraController({
       }
       emitState();
       return frozen;
+    },
+
+    getFrozenFrameCanvas() {
+      return hasFrozenFrame && freezeCanvasEl ? freezeCanvasEl : null;
     },
 
     captureOnce() {
@@ -422,6 +460,7 @@ export function createCameraController({
       return {
         active,
         frozen,
+        hasFrozenFrame,
         facingMode,
         reticleSize,
         continuous,

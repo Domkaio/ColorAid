@@ -225,3 +225,96 @@
   color: var(--accent-blue);
   transform: scale(0.95);
 }
+
+/* ===== Mobile UX v3 — Foto fixa + indicador discreto sobre a imagem + nudge centralizado ===== */
+.picker-pinned {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  flex-shrink: 0;
+}
+
+.picker-controls-scroll {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.picker-mode-pill {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 4;
+  padding: 5px 11px;
+  border-radius: var(--radius-full);
+  background: rgba(15, 18, 32, 0.82);
+  color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.picker-nudge-bar {
+  justify-content: center;
+}
+
+@media (max-width: 1023px) {
+  body[data-route="picker"].picker-has-image {
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  body[data-route="picker"].picker-has-image .app-shell {
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  body[data-route="picker"].picker-has-image .app-main {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    padding-top: var(--space-2);
+    padding-bottom: 0;
+  }
+
+  body[data-route="picker"].picker-has-image #view-picker {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    gap: var(--space-2);
+  }
+
+  body[data-route="picker"].picker-has-image .picker-stage {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    padding: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  body[data-route="picker"].picker-has-image .picker-workspace {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    gap: var(--space-2);
+  }
+
+  body[data-route="picker"].picker-has-image .picker-canvas {
+    height: clamp(190px, 34dvh, 280px);
+  }
+
+  body[data-route="picker"].picker-has-image .picker-controls-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    padding: 2px 2px calc(var(--nav-height) + var(--safe-bottom) + var(--space-5));
+  }
+}

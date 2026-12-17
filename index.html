@@ -222,15 +222,7 @@
         aria-labelledby="camera-title"
         hidden
       >
-        <div class="page-intro">
-          <div class="page-intro-row">
-            <h1 id="camera-title" class="page-title">Câmera ao Vivo</h1>
-            <span class="badge badge--info" id="camera-state-badge">Pronta para iniciar</span>
-          </div>
-          <p class="page-subtitle">
-            Aponte para um objeto para analisar a região da mira central em tempo real.
-          </p>
-        </div>
+        <h1 id="camera-title" class="sr-only">Câmera ao Vivo</h1>
 
         <div id="camera-error-box" class="alert-box alert-box--error" role="alert" hidden>
           <p id="camera-error-text"></p>
@@ -247,11 +239,17 @@
                 aria-label="Visualização da câmera ao vivo"
                 hidden
               ></video>
+              <canvas
+                id="camera-freeze-canvas"
+                class="camera-freeze-canvas"
+                aria-label="Imagem congelada da câmera"
+                hidden
+              ></canvas>
 
               <div class="camera-overlay">
                 <div class="camera-status-pill" id="camera-status-pill">
                   <span class="status-indicator" id="camera-status-dot" aria-hidden="true"></span>
-                  <span id="camera-status-text">Câmera desligada — toque em Iniciar câmera</span>
+                  <span id="camera-status-text">Câmera desligada</span>
                 </div>
 
                 <div
@@ -262,18 +260,29 @@
                   <span class="camera-reticle-center"></span>
                 </div>
 
-                <p class="camera-viewport-hint" id="camera-viewport-hint">
-                  Mira central (<strong id="camera-reticle-size-label">Média</strong>). Processamento local.
-                </p>
+                <button
+                  type="button"
+                  id="btn-camera-send-to-picker"
+                  class="camera-send-btn"
+                  aria-label="Abrir imagem congelada na aba Foto"
+                  hidden
+                >
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+                    <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                    <path d="M21 15l-5-5L5 21"></path>
+                  </svg>
+                  <span>Abrir em Foto</span>
+                </button>
               </div>
             </div>
 
-            <div class="camera-readout" id="camera-readout" aria-live="polite">
+            <div class="camera-readout camera-readout--fixed" id="camera-readout" aria-live="polite">
               <div class="camera-readout-swatch" id="camera-readout-swatch" aria-hidden="true">—</div>
               <div class="camera-readout-text">
-                <p class="camera-readout-name" id="camera-readout-name">Nenhuma cor capturada</p>
-                <p class="camera-readout-codes" id="camera-readout-codes">HEX: — · RGB: —</p>
-                <p class="camera-readout-note" id="camera-readout-note">Inicie a câmera para começar a leitura.</p>
+                <p class="camera-readout-name" id="camera-readout-name">Aguardando cor</p>
+                <p class="camera-readout-codes" id="camera-readout-codes">#—— · RGB(—, —, —)</p>
+                <p class="sr-only" id="camera-readout-note">Inicie a câmera para começar a leitura.</p>
               </div>
             </div>
           </div>
@@ -356,15 +365,7 @@
         aria-labelledby="picker-title"
         hidden
       >
-        <div class="page-intro">
-          <div class="page-intro-row">
-            <h1 id="picker-title" class="page-title">Fotografia / Color Picker</h1>
-            <span class="badge badge--available">Processamento local</span>
-          </div>
-          <p class="page-subtitle">
-            Tire uma foto ou importe da galeria. Toque em qualquer ponto ou ajuste a mira com zoom.
-          </p>
-        </div>
+        <h1 id="picker-title" class="sr-only">Fotografia / Color Picker</h1>
 
         <!-- Inputs de arquivo locais (nunca enviados a servidor) -->
         <input type="file" id="input-picker-camera" accept="image/*" capture="environment" hidden>
@@ -383,105 +384,112 @@
                 <path d="M21 15l-5-5L5 21"></path>
               </svg>
             </div>
-            <h2 class="picker-empty-title">Nenhuma fotografia carregada</h2>
-            <p class="picker-empty-desc">
-              Selecione uma imagem do dispositivo ou tire uma foto agora. A imagem original é preservada localmente na memória.
-            </p>
+            <h2 class="picker-empty-title">Selecione ou tire uma foto</h2>
           </div>
 
           <div id="picker-workspace" class="picker-workspace" hidden>
-            <div class="picker-canvas-wrap">
-              <canvas
-                id="picker-canvas"
-                class="picker-canvas"
-                aria-label="Área da fotografia. Toque ou clique em qualquer ponto para identificar a cor."
-              ></canvas>
-            </div>
+            <div class="picker-pinned">
+              <div class="picker-canvas-wrap">
+                <canvas
+                  id="picker-canvas"
+                  class="picker-canvas"
+                  aria-label="Área da fotografia. Toque em qualquer ponto para identificar a cor ou use dois dedos para zoom."
+                ></canvas>
+                <span id="picker-mode-pill" class="picker-mode-pill" hidden>Movendo imagem</span>
+              </div>
 
-            <div class="picker-zoom-bar" role="group" aria-label="Controle de zoom da fotografia">
-              <button type="button" id="btn-picker-zoom-out" class="btn btn--ghost btn--compact" aria-label="Diminuir zoom">
-                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"></path></svg>
-              </button>
-              <label for="picker-zoom-range" class="sr-only">Nível de zoom</label>
-              <input
-                type="range"
-                id="picker-zoom-range"
-                class="picker-zoom-range"
-                min="1"
-                max="5"
-                step="0.25"
-                value="1"
-              >
-              <button type="button" id="btn-picker-zoom-in" class="btn btn--ghost btn--compact" aria-label="Aumentar zoom">
-                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
-              </button>
-              <button type="button" id="btn-picker-zoom-reset" class="btn btn--ghost btn--compact">
-                <span id="picker-zoom-label">1.0x</span>
-              </button>
-              <button type="button" id="btn-picker-pan-mode" class="btn btn--ghost btn--compact" aria-pressed="false" hidden>
-                <span>Mover foto</span>
-              </button>
-            </div>
-
-            <div class="picker-nudge-bar" role="group" aria-label="Ajuste fino da posição da mira">
-              <span class="setting-help">Ajuste fino (segure para mover):</span>
-              <div class="picker-nudge-buttons">
-                <button type="button" class="btn btn--ghost btn--compact" data-picker-nudge="0,-1" aria-label="Mover mira para cima">
-                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m18 15-6-6-6 6"></path></svg>
-                </button>
-                <button type="button" class="btn btn--ghost btn--compact" data-picker-nudge="-1,0" aria-label="Mover mira para esquerda">
-                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
-                </button>
-                <button type="button" class="btn btn--ghost btn--compact" data-picker-nudge="1,0" aria-label="Mover mira para direita">
-                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
-                </button>
-                <button type="button" class="btn btn--ghost btn--compact" data-picker-nudge="0,1" aria-label="Mover mira para baixo">
-                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
-                </button>
+              <div class="camera-readout camera-readout--fixed" aria-live="polite">
+                <div class="camera-readout-swatch" id="picker-readout-swatch" aria-hidden="true">—</div>
+                <div class="camera-readout-text">
+                  <p class="camera-readout-name" id="picker-readout-name">Toque na imagem</p>
+                  <p class="camera-readout-codes" id="picker-readout-codes">#—— · RGB(—, —, —)</p>
+                  <p class="sr-only" id="picker-readout-note">Aguardando seleção de ponto.</p>
+                </div>
               </div>
             </div>
 
-            <div class="camera-readout" aria-live="polite">
-              <div class="camera-readout-swatch" id="picker-readout-swatch" aria-hidden="true">—</div>
-              <div class="camera-readout-text">
-                <p class="camera-readout-name" id="picker-readout-name">Toque na imagem</p>
-                <p class="camera-readout-codes" id="picker-readout-codes">HEX: — · RGB: —</p>
-                <p class="camera-readout-note" id="picker-readout-note">Aguardando seleção de ponto.</p>
+            <div class="picker-controls-scroll">
+              <div class="picker-zoom-bar" role="group" aria-label="Controle de zoom da fotografia">
+                <button type="button" id="btn-picker-zoom-out" class="btn btn--ghost btn--compact" aria-label="Diminuir zoom">
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"></path></svg>
+                </button>
+                <label for="picker-zoom-range" class="sr-only">Nível de zoom</label>
+                <input
+                  type="range"
+                  id="picker-zoom-range"
+                  class="picker-zoom-range"
+                  min="1"
+                  max="5"
+                  step="0.25"
+                  value="1"
+                >
+                <button type="button" id="btn-picker-zoom-in" class="btn btn--ghost btn--compact" aria-label="Aumentar zoom">
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+                </button>
+                <button type="button" id="btn-picker-zoom-reset" class="btn btn--ghost btn--compact" aria-label="Resetar zoom">
+                  <span id="picker-zoom-label">1.0x</span>
+                </button>
+                <button type="button" id="btn-picker-pan-mode" class="btn btn--ghost btn--compact" aria-pressed="false" hidden>
+                  <span>Mover foto</span>
+                </button>
               </div>
-            </div>
 
-            <div class="picker-actions" role="group" aria-label="Ações sobre a cor selecionada">
-              <button type="button" id="btn-picker-save" class="btn btn--primary" disabled>
-                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>
-                <span>Salvar no histórico</span>
-              </button>
-              <button type="button" id="btn-picker-pin" class="btn btn--secondary" disabled>
-                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"></path><circle cx="12" cy="10" r="2.5"></circle></svg>
-                <span>Fixar ponto na foto</span>
-              </button>
-              <button type="button" id="btn-picker-details" class="btn btn--ghost" disabled>
-                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 8h.01"></path></svg>
-                <span>Ver detalhes</span>
-              </button>
-              <button type="button" id="btn-picker-speak" class="btn btn--ghost" disabled>
-                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"></path></svg>
-                <span>Ouvir cor</span>
-              </button>
-            </div>
-
-            <div id="picker-session-section" class="picker-session" hidden>
-              <div class="section-header">
-                <h2 class="settings-group-title">Pontos fixados nesta foto</h2>
-                <p class="setting-help">Toque em qualquer ponto para abrir detalhes ou comparar os dois mais recentes.</p>
+              <div class="picker-nudge-bar" role="group" aria-label="Ajuste fino da posição da mira">
+                <div class="picker-nudge-buttons">
+                  <button type="button" class="btn btn--ghost btn--compact" data-picker-nudge="0,-1" aria-label="Mover mira para cima">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m18 15-6-6-6 6"></path></svg>
+                  </button>
+                  <button type="button" class="btn btn--ghost btn--compact" data-picker-nudge="-1,0" aria-label="Mover mira para esquerda">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
+                  </button>
+                  <button type="button" class="btn btn--ghost btn--compact" data-picker-nudge="1,0" aria-label="Mover mira para direita">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
+                  </button>
+                  <button type="button" class="btn btn--ghost btn--compact" data-picker-nudge="0,1" aria-label="Mover mira para baixo">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+                  </button>
+                </div>
               </div>
-              <div id="picker-session-list" class="picker-session-list"></div>
-              <button type="button" id="btn-picker-compare-session" class="btn btn--secondary btn--sm" hidden>
-                <span>Comparar os 2 últimos pontos</span>
-              </button>
+
+              <div class="picker-actions" role="group" aria-label="Ações sobre a cor selecionada">
+                <button type="button" id="btn-picker-save" class="btn btn--primary" disabled>
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>
+                  <span>Salvar no histórico</span>
+                </button>
+                <button type="button" id="btn-picker-pin" class="btn btn--secondary" disabled>
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"></path><circle cx="12" cy="10" r="2.5"></circle></svg>
+                  <span>Fixar ponto</span>
+                </button>
+                <button type="button" id="btn-picker-details" class="btn btn--ghost" disabled>
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 8h.01"></path></svg>
+                  <span>Ver detalhes</span>
+                </button>
+                <button type="button" id="btn-picker-speak" class="btn btn--ghost" disabled>
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"></path></svg>
+                  <span>Ouvir cor</span>
+                </button>
+              </div>
+
+              <div id="picker-session-section" class="picker-session" hidden>
+                <div class="section-header">
+                  <h2 class="settings-group-title">Pontos fixados nesta foto</h2>
+                </div>
+                <div id="picker-session-list" class="picker-session-list"></div>
+                <button type="button" id="btn-picker-compare-session" class="btn btn--secondary btn--sm" hidden>
+                  <span>Comparar os 2 últimos pontos</span>
+                </button>
+              </div>
+
+              <div class="picker-source-actions picker-source-actions--in-workspace" role="group" aria-label="Trocar ou remover fotografia">
+                <button type="button" id="btn-picker-clear" class="btn btn--danger-outline btn--sm" hidden>
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"></path><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"></path><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path></svg>
+                  <span>Remover fotografia</span>
+                </button>
+              </div>
             </div>
           </div>
 
-          <div class="picker-source-actions" role="group" aria-label="Carregar fotografia">
+          <div id="picker-initial-actions" class="picker-source-actions" role="group" aria-label="Carregar fotografia">
             <button type="button" id="btn-picker-take-photo" class="btn btn--primary btn--lg">
               <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"></path><circle cx="12" cy="13" r="3.5"></circle></svg>
               <span>Tirar fotografia</span>
@@ -490,11 +498,6 @@
             <button type="button" id="btn-picker-choose-gallery" class="btn btn--secondary btn--lg">
               <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><path d="M21 15l-5-5L5 21"></path></svg>
               <span>Escolher da galeria</span>
-            </button>
-
-            <button type="button" id="btn-picker-clear" class="btn btn--danger-outline btn--sm" hidden>
-              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"></path><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"></path><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path></svg>
-              <span>Remover fotografia</span>
             </button>
           </div>
         </div>
